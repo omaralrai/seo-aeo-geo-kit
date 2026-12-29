@@ -5,6 +5,10 @@ __pycache__/
 .env.*
 discovery-profile.json
 discovery-report.json
+*-profile.json
+/*.json
+/*.html
+/evidence/
 playwright-report/
 test-results/
 .DS_Store

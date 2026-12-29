@@ -383,7 +383,7 @@
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
     "exceptions": "Decorative images use empty alt",
-    "verification": "agent-reviewed"
+    "verification": "automated (partial)"
   },
   {
     "id": "D22",
@@ -478,7 +478,7 @@
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
     "exceptions": "Service outside target markets",
-    "verification": "agent-reviewed"
+    "verification": "automated (partial)"
   },
   {
     "id": "D27",

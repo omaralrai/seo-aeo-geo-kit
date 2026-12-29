@@ -8,3 +8,9 @@ Corrections, reproducible failures, documentation improvements and framework ada
 4. Open a pull request with the expected behavior, evidence, compatibility impact and test results. Keep real customer data, credentials and private reports out of issues and commits.
 
 By submitting a contribution you agree to license your contribution under the repository’s MIT license.
+
+## Releasing (maintainers)
+
+One-time setup on PyPI: open [Publishing](https://pypi.org/manage/account/publishing/) and add a pending publisher with project `seo-aeo-geo-kit`, owner `omaralrai`, repository `seo-aeo-geo-kit`, workflow `publish.yml` and environment `pypi`. No password or token is stored in GitHub.
+
+For each release, set the same version in pyproject.toml and tools/discovery.py, merge, then publish a GitHub release with a matching tag such as `v1.3.0`. The workflow tests, builds and uploads it.

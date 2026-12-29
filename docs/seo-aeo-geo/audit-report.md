@@ -1,8 +1,16 @@
 # Part one · Audit record
 
+## Version 1.3 verification scope
+
+The suite adds cases for question headings, FAQ and price markup, claims, changed numbers, bounded crawling, generated profiles, recorded AI answers and Windows text encoding. The workflow runs it on Linux, Windows and macOS. Read the workflow results before relying on a platform.
+
+## Version 1.2 verification scope
+
+The suite adds regression cases for SVG titles, crawler-specific headers, effective robots.txt permissions, hidden answers, possible contradictions, profile mistakes, refused requests, repeated evidence and the demo pages. Phrase checks still cannot judge meaning. No product release or private account is certified.
+
 ## Version 1.1 verification scope
 
-See the [README](../../README.md) for the public URL comparison. The local suite exercises login responses, private navigation, sitemap indexes, second-origin scripts, optional descriptions, combined failures, scoped answers and facts, CLI output and evidence tampering. Individual workflow results are recorded in GitHub Actions. No product release or private account is certified.
+The local suite exercises login responses, private navigation, sitemap indexes, second-origin scripts, optional descriptions, combined failures, scoped answers and facts, CLI output and evidence tampering. Individual workflow results are recorded in GitHub Actions. No product release or private account is certified.
 
 ## Version 1.0 baseline verification
 

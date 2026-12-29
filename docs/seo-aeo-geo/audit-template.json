@@ -6,139 +6,241 @@
   "results": {
     "D01": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D01.json",
+        "sha256": ""
+      }
     },
     "D02": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D02.json",
+        "sha256": ""
+      }
     },
     "D03": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D03.json",
+        "sha256": ""
+      }
     },
     "D04": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D04.json",
+        "sha256": ""
+      }
     },
     "D05": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D05.json",
+        "sha256": ""
+      }
     },
     "D06": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D06.json",
+        "sha256": ""
+      }
     },
     "D07": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D07.json",
+        "sha256": ""
+      }
     },
     "D08": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D08.json",
+        "sha256": ""
+      }
     },
     "D09": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D09.json",
+        "sha256": ""
+      }
     },
     "D10": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D10.json",
+        "sha256": ""
+      }
     },
     "D11": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D11.json",
+        "sha256": ""
+      }
     },
     "D12": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D12.json",
+        "sha256": ""
+      }
     },
     "D13": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D13.json",
+        "sha256": ""
+      }
     },
     "D14": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D14.json",
+        "sha256": ""
+      }
     },
     "D15": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D15.json",
+        "sha256": ""
+      }
     },
     "D16": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D16.json",
+        "sha256": ""
+      }
     },
     "D17": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D17.json",
+        "sha256": ""
+      }
     },
     "D18": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D18.json",
+        "sha256": ""
+      }
     },
     "D19": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D19.json",
+        "sha256": ""
+      }
     },
     "D20": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D20.json",
+        "sha256": ""
+      }
     },
     "D21": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D21.json",
+        "sha256": ""
+      }
     },
     "D22": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D22.json",
+        "sha256": ""
+      }
     },
     "D23": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D23.json",
+        "sha256": ""
+      }
     },
     "D24": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D24.json",
+        "sha256": ""
+      }
     },
     "D25": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D25.json",
+        "sha256": ""
+      }
     },
     "D26": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D26.json",
+        "sha256": ""
+      }
     },
     "D27": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D27.json",
+        "sha256": ""
+      }
     },
     "D28": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D28.json",
+        "sha256": ""
+      }
     },
     "D29": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D29.json",
+        "sha256": ""
+      }
     },
     "D30": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D30.json",
+        "sha256": ""
+      }
     },
     "D31": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D31.json",
+        "sha256": ""
+      }
     },
     "D32": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D32.json",
+        "sha256": ""
+      }
     },
     "D33": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D33.json",
+        "sha256": ""
+      }
     },
     "D34": {
       "state": "UNKNOWN",
-      "evidence": ""
+      "evidence": {
+        "file": "evidence/D34.json",
+        "sha256": ""
+      }
     }
   }
 }

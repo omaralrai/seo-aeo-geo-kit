@@ -14,10 +14,34 @@ python tools/discovery.py gate discovery-report.json
 
 The first three steps prepare and exercise synthetic routes. The final two require project inputs. Generate discovery-profile.json from the actual route inventory and a separately reviewed policy, using tools/profile.example.json as the shape. Never run the sample against example.org. Start the production build locally on a loopback port and set origin without trailing slash. Use anonymous, synthetic, safe GET endpoints only. Isolate the runner with no credentials and restricted egress. Never accept an untrusted external target from a PR.
 
-- public maps every scoped canonical HTML path to literal visible text inside a single main landmark. seeds contains real entry paths. other holds directly linked same-origin 200 resources excluded from that graph. moves maps legacy paths to status and public path. errors and private map probes to exact denied or gone statuses. Plant a unique harmless canary in protected test records.
-- robots is the expected ordered file by line. Compare it to a separately reviewed policy. This checks drift only. sitemap is a single plain XML urlset containing exactly this public set. Set null if inapplicable. Supply a separate validator for indexes, gzip, other formats, other hosts or partial lists.
-- The supplied **strict profile** expects UTF-8 HTML, initial and hydrated answers, head description, HTML self-canonical, snippet eligibility, same-origin browser resources and no horizontal overflow at 390 pixels. Adapt assertions with fixtures for approved alternatives, including login redirects, client rendering, external asset hosts, delayed hydration, localized pages or optional descriptions. A mismatch is a test finding. Determine actual policy before changing a product.
-- Browser checks sample a mobile-width Chromium context. Full mobile emulation, all CDN dependencies and real Google rendering are outside this test. Link traversal checks rendered internal paths against an explicit set. JSON parsing checks syntax only. The test checks common directives conservatively and cannot interpret all bot-specific combinations.
+### Choose the scope
+
+For one trusted page use the README command. It follows at most five redirects and reads up to 8 MB per response. No browser, crawling or profile is required. It checks successful HTML, HTTPS, title, preview and indexing hints and, when present, canonical shape, descriptions and JSON-LD syntax. A missing description is allowed. A noindex result on an unknown URL is advisory. The tool cannot infer business intent.
+
+For an inventory use the checkout with the browser dependencies. Run `python tools/discovery.py audit discovery-profile.json --json audit.json --html audit.html`. Exit 0 means no component errors, 1 means errors, 2 means invalid input or command. Inspect findings, checks and coverage in JSON. Raw and rendered findings are separate. Malformed profiles can stop execution. Unavailable responses or browser contexts limit dependent checks. A checked ID identifies a component only.
+
+### Profile fields
+
+Start with tools/profile.example.json. Use only trusted targets including redirect destinations. Keep reports private. Browser routing is a test convenience, never an isolation boundary.
+
+- origin is HTTPS without trailing slash, or HTTP loopback. public maps paths to stable visible text. seeds lists real entry pages. other lists additional internal 200 destinations. moves maps an old path to [status, public path]. errors maps missing paths to 404 or 410.
+- private maps paths to 401, 403, 404 or 410, or an exact login response such as `{ "status": 302, "login": "/login" }`. Links to those paths are allowed. Denial checks inspect the first response and synthetic canary only. Test the login destination and cross-tenant behavior separately.
+- robots lists approved lines. sitemap supports plain same-origin urlsets or sitemap indexes, up to 100 files in total, matching the public inventory exactly. Validate compressed, cross-host and larger maps separately.
+- Only add trusted script, font, media, style and image origins to asset_origins. Cross-origin APIs remain blocked. The browser uses Chromium at 390 pixels, with a fresh context per URL. Test desktop, delayed rendering and real edge behavior separately.
+- Set require_description to true for a stricter local policy. canonical optionally maps paths to absolute preferred targets. snippet_targets lists paths requiring preview access. Validate canonical target eligibility separately.
+- answers checks required phrases between the named heading and the next heading. facts checks approved phrases against source text and browser body text. Both are literal checks. They cannot detect contradictory wording, validate truth or predict citations. Review D22 and D25 manually as well.
+
+Example fields to merge into the sample after adapting them to the test product
+
+~~~json
+{
+  "asset_origins": ["https://static.example.org"],
+  "private": {"/account": {"status": 302, "login": "/login"}},
+  "answers": {"/docs": [{"heading":"Export data","terms":["CSV","paid plans"]}]},
+  "facts": {"/": {"plan availability":"Exports require a paid plan"}},
+  "snippet_targets": ["/docs"]
+}
+~~~
 
 ## Required supplemental verification
 
@@ -31,18 +55,26 @@ The first three steps prepare and exercise synthetic routes. The final two requi
 |Live D03–08, D17, D19, D26|Probe real edge anonymously, compare TLS, redirects and policies to candidate. Inspect representative public pages in URL Inspection and Rich Results Test where relevant. Save observed canonical and processing dates separately from live test.|Roll back unsafe or widespread blocking changes under approved runbook. Reinspect after propagation.|
 |External D28–29|Read field metrics, Search Console, approved analytics and prompt observations when available.|Record missing access, sampling or lag. No invented results.|
 
-### Gate operation
+### Evidence validation
 
 Copy audit-template.json to an artifact named discovery-report.json. Supply exact commit, environment, inventory reference and scope_review evidence. Fill every ID according to standards.md. Example result values follow.
 
 ~~~json
 {
-  "D04":{"state":"PASS","evidence":"build-742/routes.json#public"},
+  "D04":{"state":"PASS","evidence":{"file":"evidence/D04.json","sha256":"REPLACE_WITH_FILE_DIGEST"}},
   "D20":{"state":"NA","reason":"Only English is published in this build"},
   "D24":{"state":"UNKNOWN","ticket":"DOC-25"},
   "D18":{"state":"WAIVED","reason":"Temporary regression on guides","owner":"Web lead","approval":"approval-record-id","mitigation":"Defer embeds","expires":"2026-01-01"}
 }
 ~~~
+
+Each PASS must reference a JSON file below the report directory. Include rule, state, full commit, environment, inventory, review_type (AI or Human matching the rule owner), reviewer, procedure and observed result. Bind one record per rule to the same candidate. Example payload
+
+~~~json
+{"rule":"D04","state":"PASS","commit":"REPLACE_WITH_FULL_SHA","environment":"staging","inventory":"routes-v3","review_type":"AI","reviewer":"build-742","procedure":"Anonymous GET and rendered answer comparison","observed":"All 12 public routes returned HTML 200 with the expected text. See protected job 742."}
+~~~
+
+Compute the digest after saving the evidence, for example with `python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('evidence/D04.json').read_bytes()).hexdigest())"`. The checker rejects missing, altered and mismatched files. It cannot establish honesty, prove review identity or validate authorization. Use a trusted pipeline to enforce those. A component scan cannot generate a blanket PASS.
 
 The expired waiver deliberately fails. Generate evidence in the candidate pipeline. Never commit a file claiming its own future commit hash. The supplied workflow fails closed until adapted. Add project-specific build, server readiness, supplemental tests and evidence assembly at the marked line. Bind reports to the current workflow SHA, reviewed manifest digest and environment in a trusted job. Upload redacted artifacts even on failure. Keep secrets out of PR jobs. Require the resulting status in branch and deployment protection. Rerun against the deployed origin in a protected job and retain distinct evidence. YAML alone cannot configure repository permissions. Exit zero means only that the implemented checks passed.
 

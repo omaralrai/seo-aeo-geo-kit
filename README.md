@@ -12,6 +12,30 @@ Free, open-source tools and guidance for developers who want public content to b
 
 For example, an export guide should be easy to find, its sample should run, and the exported customer file should remain inaccessible to anonymous visitors. This kit translates decisions like these into 34 rules with evidence, owners and failure responses. It cannot guarantee rankings, recommendations or citations.
 
+## Check one page
+
+With pipx and Git installed, run this command on a trusted public URL. It installs from GitHub, with no profile, account or Chromium required.
+
+~~~sh
+pipx run --spec git+https://github.com/omaralrai/seo-aeo-geo-kit.git seo-aeo-geo-kit https://www.python.org/ --json audit.json --html audit.html
+~~~
+
+Already installed the checkout dependencies? Run `python tools/discovery.py https://www.python.org/`. Results list the rule ID, severity, page and suggested fix for each finding. The [profile audit](docs/seo-aeo-geo/testing.md) adds browser rendering, login boundaries, sitemap indexes, answer qualifications and approved product facts.
+
+**Coverage** · 16 rules have automated components across both modes, 16 rely on agent review and 2 require human decisions. A successful scan does not certify any complete rule. The optional evidence checker verifies file integrity and scope. Reviewers still determine whether evidence supports a release.
+
+## Before and after on public pages
+
+On 29 December 2026 we passed each URL as the sole argument to the checkout CLI. Version 1.0 (571be15) required a mode and profile and stopped before fetching. Version 1.1 examined the returned HTML. Counts vary with page content.
+
+| Page | 1.0 URL only | 1.1 checks | Findings | IDs checked |
+|---|---|---:|---:|---|
+| [Python](https://www.python.org/) | No scan | 7 | 0 | D04 D06 D15 D17 D19 |
+| [W3C](https://www.w3.org/) | No scan | 6 | 0 | D04 D06 D15 D17 |
+| [Python docs](https://docs.python.org/3/) | No scan | 7 | 0 | D04 D06 D08 D15 D17 |
+
+These were individual page reads. No sites were modified. Zero findings says nothing about unchecked rules, search performance or AI visibility. The local suite below includes deliberately broken pages for testing failure reports.
+
 ## Try it locally
 
 From a checkout with Python 3.12 and an isolated environment, run

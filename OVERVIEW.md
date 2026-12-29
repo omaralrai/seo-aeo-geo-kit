@@ -1,8 +1,8 @@
 # SEO, AEO and GEO engineering standard
 
-**Version 1.0 · 29 December 2026** · [Repository guide](README.md)
+**Version 1.1 · 29 December 2026** · [Repository guide](README.md)
 
-Give the full archive to your coding agent with the project repository. Start with README.md. The kit contains 34 rules, 73 evidence entries, a local browser audit and a release gate. The example deployment workflow deliberately stops until the agent connects the project build, route inventory and evidence.
+Give the full archive to your coding agent with the project repository. Start with README.md. The kit contains 34 rules, 73 evidence entries, a local browser audit and an evidence checker. The example deployment workflow deliberately stops until the agent connects the project build, route inventory and evidence.
 
 ## Part one — AI responsibilities
 
@@ -26,7 +26,7 @@ Google search visibility, snippet eligibility and effective generative AI inclus
 
 OAI-SearchBot governs ChatGPT search crawling. GPTBot covers possible training use. ChatGPT-User handles certain user requests. Keep authorization independent of crawler policy. [OpenAI crawler documentation](https://developers.openai.com/api/docs/bots).
 
-**Verification boundary** — The local fixture passed and the harness rejected four deliberately bad cases. The research register records targeted review, including partial and bibliographic checks. No live product or hosted CI run was assessed.
+**Verification boundary** — See the [public page comparison](README.md#before-and-after-on-public-pages) and the [self-test workflow](https://github.com/omaralrai/seo-aeo-geo-kit/actions/workflows/selftest.yml). The research register records targeted review, including partial and bibliographic checks. Full product audits need a project profile and separate review.
 
 ## Part two — Human responsibilities
 

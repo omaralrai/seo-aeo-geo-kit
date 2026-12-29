@@ -14,7 +14,8 @@
       "S23"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "No public pages still require boundary checks"
+    "exceptions": "No public pages still require boundary checks",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D02",
@@ -31,7 +32,8 @@
       "S13"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "No waiver for exposure"
+    "exceptions": "No waiver for exposure",
+    "verification": "automated (partial)"
   },
   {
     "id": "D03",
@@ -48,7 +50,8 @@
       "S23"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Isolated local development"
+    "exceptions": "Isolated local development",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D04",
@@ -65,7 +68,8 @@
       "S46"
     ],
     "classification": "OFFICIAL REQUIREMENT",
-    "exceptions": "Excluded utilities"
+    "exceptions": "Excluded utilities",
+    "verification": "automated (partial)"
   },
   {
     "id": "D05",
@@ -83,7 +87,8 @@
       "S51"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Explicit business opt-out for named service"
+    "exceptions": "Explicit business opt-out for named service",
+    "verification": "automated (partial)"
   },
   {
     "id": "D06",
@@ -101,7 +106,8 @@
       "S7"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Intentional exclusions recorded"
+    "exceptions": "Intentional exclusions recorded",
+    "verification": "automated (partial)"
   },
   {
     "id": "D07",
@@ -118,7 +124,8 @@
       "S13"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Private routes require authorization"
+    "exceptions": "Private routes require authorization",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D08",
@@ -135,7 +142,8 @@
       "S15"
     ],
     "classification": "OFFICIAL RECOMMENDATION",
-    "exceptions": "Non-HTML may use HTTP Link"
+    "exceptions": "Non-HTML may use HTTP Link",
+    "verification": "automated (partial)"
   },
   {
     "id": "D09",
@@ -153,7 +161,8 @@
       "S64"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Stateful private URLs"
+    "exceptions": "Stateful private URLs",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D10",
@@ -170,7 +179,8 @@
       "S22"
     ],
     "classification": "OFFICIAL RECOMMENDATION",
-    "exceptions": "Removed content without successor"
+    "exceptions": "Removed content without successor",
+    "verification": "automated (partial)"
   },
   {
     "id": "D11",
@@ -187,7 +197,8 @@
       "S65"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Intentional private login flow"
+    "exceptions": "Intentional private login flow",
+    "verification": "automated (partial)"
   },
   {
     "id": "D12",
@@ -205,7 +216,8 @@
       "S64"
     ],
     "classification": "OFFICIAL RECOMMENDATION",
-    "exceptions": "Documented isolated campaign"
+    "exceptions": "Documented isolated campaign",
+    "verification": "automated (partial)"
   },
   {
     "id": "D13",
@@ -222,7 +234,8 @@
       "S60"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Small fully linked site without sitemap"
+    "exceptions": "Small fully linked site without sitemap",
+    "verification": "automated (partial)"
   },
   {
     "id": "D14",
@@ -241,7 +254,8 @@
       "S63"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Document tested client-only behavior"
+    "exceptions": "Document tested client-only behavior",
+    "verification": "automated (partial)"
   },
   {
     "id": "D15",
@@ -258,7 +272,8 @@
       "S30"
     ],
     "classification": "OFFICIAL RECOMMENDATION",
-    "exceptions": "Description optional when no useful summary"
+    "exceptions": "Description optional when no useful summary",
+    "verification": "automated (partial)"
   },
   {
     "id": "D16",
@@ -276,7 +291,8 @@
       "S56"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Scrollable data within labeled container"
+    "exceptions": "Scrollable data within labeled container",
+    "verification": "automated (partial)"
   },
   {
     "id": "D17",
@@ -293,7 +309,8 @@
       "S14"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Loopback tests"
+    "exceptions": "Loopback tests",
+    "verification": "automated (partial)"
   },
   {
     "id": "D18",
@@ -310,7 +327,8 @@
       "S42"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Sparse field data remains unknown"
+    "exceptions": "Sparse field data remains unknown",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D19",
@@ -327,7 +345,8 @@
       "S29"
     ],
     "classification": "OFFICIAL REQUIREMENT",
-    "exceptions": "No feature targeted and no markup"
+    "exceptions": "No feature targeted and no markup",
+    "verification": "automated (partial)"
   },
   {
     "id": "D20",
@@ -344,7 +363,8 @@
       "S37"
     ],
     "classification": "OFFICIAL RECOMMENDATION",
-    "exceptions": "No equivalent variant"
+    "exceptions": "No equivalent variant",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D21",
@@ -362,7 +382,8 @@
       "S50"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Decorative images use empty alt"
+    "exceptions": "Decorative images use empty alt",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D22",
@@ -380,7 +401,8 @@
       "S39"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Narrative content without task intent"
+    "exceptions": "Narrative content without task intent",
+    "verification": "automated (partial)"
   },
   {
     "id": "D23",
@@ -397,7 +419,8 @@
       "S40"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Illustrative pseudocode explicitly labeled"
+    "exceptions": "Illustrative pseudocode explicitly labeled",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D24",
@@ -415,7 +438,8 @@
       "S49"
     ],
     "classification": "EXPERIMENTAL",
-    "exceptions": "No demonstrated consumer"
+    "exceptions": "No demonstrated consumer",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D25",
@@ -433,7 +457,8 @@
       "S61"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "No exemption for invented facts"
+    "exceptions": "No exemption for invented facts",
+    "verification": "automated (partial)"
   },
   {
     "id": "D26",
@@ -452,7 +477,8 @@
       "S53"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Service outside target markets"
+    "exceptions": "Service outside target markets",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D27",
@@ -470,7 +496,8 @@
       "S58"
     ],
     "classification": "OFFICIAL REQUIREMENT",
-    "exceptions": "None"
+    "exceptions": "None",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D28",
@@ -489,7 +516,8 @@
       "S54"
     ],
     "classification": "EXPERIMENTAL",
-    "exceptions": "No permitted access"
+    "exceptions": "No permitted access",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D29",
@@ -508,7 +536,8 @@
       "S52"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Low data reported separately"
+    "exceptions": "Low data reported separately",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D30",
@@ -525,7 +554,8 @@
       "S45"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Local governance"
+    "exceptions": "Local governance",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D31",
@@ -542,7 +572,8 @@
       "S62"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "No offers"
+    "exceptions": "No offers",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D32",
@@ -560,7 +591,8 @@
       "S48"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "No original research"
+    "exceptions": "No original research",
+    "verification": "agent-reviewed"
   },
   {
     "id": "D33",
@@ -577,7 +609,8 @@
       "S38"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Existing approved policy"
+    "exceptions": "Existing approved policy",
+    "verification": "human"
   },
   {
     "id": "D34",
@@ -594,6 +627,7 @@
       "S29"
     ],
     "classification": "ESTABLISHED ENGINEERING PRACTICE",
-    "exceptions": "Unambiguous approved source"
+    "exceptions": "Unambiguous approved source",
+    "verification": "human"
   }
 ]

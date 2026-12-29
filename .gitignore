@@ -8,3 +8,7 @@ discovery-report.json
 playwright-report/
 test-results/
 .DS_Store
+build/
+*.egg-info/
+dist/
+.ruff_cache/

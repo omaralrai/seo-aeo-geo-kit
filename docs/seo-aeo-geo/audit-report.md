@@ -1,6 +1,10 @@
 # Part one · Audit record
 
-## Baseline verification
+## Version 1.1 verification scope
+
+See the [README](../../README.md) for the public URL comparison. The local suite exercises login responses, private navigation, sitemap indexes, second-origin scripts, optional descriptions, combined failures, scoped answers and facts, CLI output and evidence tampering. Individual workflow results are recorded in GitHub Actions. No product release or private account is certified.
+
+## Version 1.0 baseline verification
 
 The supplied harness exercised local synthetic HTML and Chromium rendering for two linked URLs, one private probe, one missing resource, a permanent move, robots and XML sitemap. It accepted the healthy fixture and rejected a private success response and an indexing restriction. The decision checker accepted a synthetic complete record and rejected an expired waiver and missing rule. The first fixture lacked an explicit head. It was corrected and the suite rerun.
 

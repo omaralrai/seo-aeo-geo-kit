@@ -1,0 +1,599 @@
+[
+  {
+    "id": "D01",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "all",
+    "requirement": "Inventory every route family",
+    "implementation": "Diff router, CMS, build output, host and edge mappings against the inventory",
+    "validation": "Require owner, intent, environment, representative URL and visibility for every family",
+    "failure_response": "Block unclassified changes",
+    "evidence": [
+      "S4",
+      "S23"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "No public pages still require boundary checks"
+  },
+  {
+    "id": "D02",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "private",
+    "requirement": "Keep restricted data behind authorization",
+    "implementation": "Enforce origin and API access before rendering and cache lookup",
+    "validation": "Test signed-out and wrong-tenant HTML, data endpoints, exports and cache replay with synthetic records",
+    "failure_response": "Stop release and contain leaks",
+    "evidence": [
+      "S23",
+      "S13"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "No waiver for exposure"
+  },
+  {
+    "id": "D03",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "preview",
+    "requirement": "Isolate nonproduction",
+    "implementation": "Require access control and use separate cache keys and host configuration",
+    "validation": "Probe anonymous preview and confirm production has no preview tags or links",
+    "failure_response": "Close preview or revert deployment",
+    "evidence": [
+      "S19",
+      "S23"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Isolated local development"
+  },
+  {
+    "id": "D04",
+    "discipline": "SEO",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Serve the intended successful page",
+    "implementation": "Return 200 with meaningful indexable content on intended search targets",
+    "validation": "Check anonymous response status and topic in DOM plus crawler access",
+    "failure_response": "Restore route or remove indexing intent",
+    "evidence": [
+      "S2",
+      "S46"
+    ],
+    "classification": "OFFICIAL REQUIREMENT",
+    "exceptions": "Excluded utilities"
+  },
+  {
+    "id": "D05",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Keep crawler access aligned with approved policy",
+    "implementation": "Generate root robots per origin and inspect edge overrides for assets and pages",
+    "validation": "Compare each bot and path with expected policy and actual logs",
+    "failure_response": "Restore last approved configuration",
+    "evidence": [
+      "S13",
+      "S38",
+      "S51"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Explicit business opt-out for named service"
+  },
+  {
+    "id": "D06",
+    "discipline": "SEO",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Remove unintended indexing restrictions",
+    "implementation": "Resolve headers, generic and targeted meta tags in source and DOM",
+    "validation": "Check noindex and none across responses and preview restrictions for answer targets",
+    "failure_response": "Fix conflicting middleware then recheck",
+    "evidence": [
+      "S19",
+      "S20",
+      "S7"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Intentional exclusions recorded"
+  },
+  {
+    "id": "D07",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "utility",
+    "requirement": "Exclude public low-value utilities where intended",
+    "implementation": "Allow fetch and send noindex in header or initial head",
+    "validation": "Confirm fetchable directive and sitemap omission",
+    "failure_response": "Repair directives and request reprocessing when useful",
+    "evidence": [
+      "S20",
+      "S13"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Private routes require authorization"
+  },
+  {
+    "id": "D08",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Consolidate real duplicates",
+    "implementation": "Use one absolute preferred HTTPS target and align navigation, sitemap and headers",
+    "validation": "Resolve target to eligible 200 and compare selected canonical when available",
+    "failure_response": "Correct loops or conflicting signals",
+    "evidence": [
+      "S14",
+      "S15"
+    ],
+    "classification": "OFFICIAL RECOMMENDATION",
+    "exceptions": "Non-HTML may use HTTP Link"
+  },
+  {
+    "id": "D09",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Bound the URL space",
+    "implementation": "Define case, slash, query and facet allowlists and avoid session URLs",
+    "validation": "Compare sort, tracking and meaningful filter variants",
+    "failure_response": "Consolidate duplicates and retain useful distinct views",
+    "evidence": [
+      "S10",
+      "S14",
+      "S64"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Stateful private URLs"
+  },
+  {
+    "id": "D10",
+    "discipline": "SEO",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "move",
+    "requirement": "Map changed URLs deliberately",
+    "implementation": "Use direct 301 or 308 for lasting moves and 302 or 307 for temporary moves",
+    "validation": "Check exact Location, target status, destination intent and no chain",
+    "failure_response": "Revert faulty map",
+    "evidence": [
+      "S21",
+      "S22"
+    ],
+    "classification": "OFFICIAL RECOMMENDATION",
+    "exceptions": "Removed content without successor"
+  },
+  {
+    "id": "D11",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "all",
+    "requirement": "Return honest error states",
+    "implementation": "Send 404 or 410 for gone resources and genuine failure status during outages",
+    "validation": "Request random missing path and broken record with JS enabled",
+    "failure_response": "Repair fallback and monitor soft errors",
+    "evidence": [
+      "S46",
+      "S65"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Intentional private login flow"
+  },
+  {
+    "id": "D12",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Connect every target to a discoverable hub",
+    "implementation": "Use descriptive href anchors including paginated lists",
+    "validation": "Traverse from seeds without clicks and report orphan targets and broken fragments",
+    "failure_response": "Repair links or add relevant parent",
+    "evidence": [
+      "S11",
+      "S40",
+      "S64"
+    ],
+    "classification": "OFFICIAL RECOMMENDATION",
+    "exceptions": "Documented isolated campaign"
+  },
+  {
+    "id": "D13",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "sitemap",
+    "requirement": "Publish a clean inventory",
+    "implementation": "Generate escaped absolute canonical URLs with truthful lastmod in bounded files",
+    "validation": "Parse XML, compare target set, response and size limits",
+    "failure_response": "Rebuild and split invalid files",
+    "evidence": [
+      "S12",
+      "S60"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Small fully linked site without sitemap"
+  },
+  {
+    "id": "D14",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Expose stable primary content",
+    "implementation": "Select rendering by freshness and prove critical text survives hydration",
+    "validation": "Compare raw and mobile DOM, resource errors and no-interaction states",
+    "failure_response": "Repair rendering before considering platform change",
+    "evidence": [
+      "S16",
+      "S17",
+      "S18",
+      "S63"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Document tested client-only behavior"
+  },
+  {
+    "id": "D15",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Identify each page clearly",
+    "implementation": "Generate distinct descriptive title, visible heading and useful summary from record",
+    "validation": "Detect empty or duplicate titles and misleading snippets",
+    "failure_response": "Repair template or source",
+    "evidence": [
+      "S27",
+      "S30"
+    ],
+    "classification": "OFFICIAL RECOMMENDATION",
+    "exceptions": "Description optional when no useful summary"
+  },
+  {
+    "id": "D16",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Make tasks accessible on mobile",
+    "implementation": "Use landmarks, labeled controls, logical headings and responsive layout",
+    "validation": "Test keyboard, accessibility tree, zoom, horizontal overflow and equivalent answers",
+    "failure_response": "Fix interaction or layout regressions",
+    "evidence": [
+      "S16",
+      "S50",
+      "S56"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Scrollable data within labeled container"
+  },
+  {
+    "id": "D17",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Secure delivery",
+    "implementation": "Use valid HTTPS, correct redirects and secure resources",
+    "validation": "Test final scheme, certificates and blocked mixed content",
+    "failure_response": "Repair origin or edge settings",
+    "evidence": [
+      "S26",
+      "S14"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Loopback tests"
+  },
+  {
+    "id": "D18",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "public",
+    "requirement": "Protect responsiveness",
+    "implementation": "Reserve media space, limit scripts and prioritize main content",
+    "validation": "Compare fixed-device lab baseline and field p75 by device",
+    "failure_response": "Profile bottleneck and retest",
+    "evidence": [
+      "S26",
+      "S42"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Sparse field data remains unknown"
+  },
+  {
+    "id": "D19",
+    "discipline": "SEO",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "schema",
+    "requirement": "Represent only visible supported facts",
+    "implementation": "Derive JSON-LD from trusted records and match feature policy",
+    "validation": "Parse all blocks, compare claims and validate feature requirements",
+    "failure_response": "Remove misleading markup or repair it",
+    "evidence": [
+      "S28",
+      "S29"
+    ],
+    "classification": "OFFICIAL REQUIREMENT",
+    "exceptions": "No feature targeted and no markup"
+  },
+  {
+    "id": "D20",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "locale",
+    "requirement": "Connect equivalent language variants",
+    "implementation": "Use distinct URLs and reciprocal hreflang including self with language selector",
+    "validation": "Validate codes, return links, equivalent content and canonicals",
+    "failure_response": "Remove invalid pairs until translated",
+    "evidence": [
+      "S36",
+      "S37"
+    ],
+    "classification": "OFFICIAL RECOMMENDATION",
+    "exceptions": "No equivalent variant"
+  },
+  {
+    "id": "D21",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "media",
+    "requirement": "Provide useful media context",
+    "implementation": "Write appropriate alt text, dimensions and adjacent explanations, add captions and transcripts as relevant",
+    "validation": "Check asset fetch, descriptive alternatives and video thumbnail on watch page",
+    "failure_response": "Repair unavailable media or missing equivalent",
+    "evidence": [
+      "S25",
+      "S31",
+      "S50"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Decorative images use empty alt"
+  },
+  {
+    "id": "D22",
+    "discipline": "AEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "answers",
+    "requirement": "Deliver an independently understandable answer",
+    "implementation": "Lead with subject, action and scope then prerequisites, exception and proof",
+    "validation": "Extract text under heading and solve representative question without surrounding navigation",
+    "failure_response": "Restore missing qualification or example",
+    "evidence": [
+      "S6",
+      "S24",
+      "S39"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Narrative content without task intent"
+  },
+  {
+    "id": "D23",
+    "discipline": "AEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "docs",
+    "requirement": "Maintain working versioned documentation",
+    "implementation": "Build from schemas and tested examples with migration and correction links",
+    "validation": "Run examples in clean supported versions and check links and fences",
+    "failure_response": "Block broken instructions and regenerate",
+    "evidence": [
+      "S39",
+      "S40"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Illustrative pseudocode explicitly labeled"
+  },
+  {
+    "id": "D24",
+    "discipline": "AEO",
+    "priority": "Low",
+    "owner": "AI",
+    "applicability": "markdown",
+    "requirement": "Maintain equivalent machine alternatives",
+    "implementation": "Serialize components and negotiate only with cache support",
+    "validation": "Diff warnings, examples, headings and both cache orders",
+    "failure_response": "Disable stale variant",
+    "evidence": [
+      "S39",
+      "S47",
+      "S49"
+    ],
+    "classification": "EXPERIMENTAL",
+    "exceptions": "No demonstrated consumer"
+  },
+  {
+    "id": "D25",
+    "discipline": "GEO",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "claims",
+    "requirement": "Publish only verifiable identity and claims",
+    "implementation": "Use approved facts with source, owner, date, scope and expiry",
+    "validation": "Compare pricing, plan limits, comparisons and public profiles against ledger",
+    "failure_response": "Withhold unsupported assertions",
+    "evidence": [
+      "S6",
+      "S57",
+      "S61"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "No exemption for invented facts"
+  },
+  {
+    "id": "D26",
+    "discipline": "GEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "ai",
+    "requirement": "Separate retrieval and training choices",
+    "implementation": "Map approved policy to search, training and user requests by provider",
+    "validation": "Compare effective Google setting, preview rules and OpenAI agent groups",
+    "failure_response": "Restore authorized scope and flag unknown controls",
+    "evidence": [
+      "S7",
+      "S8",
+      "S38",
+      "S53"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Service outside target markets"
+  },
+  {
+    "id": "D27",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "content",
+    "requirement": "Prevent manipulation",
+    "implementation": "Require distinct reader value and provenance before publication",
+    "validation": "Sample template cohorts for doorway copies, stuffing, cloaking and false endorsements",
+    "failure_response": "Quarantine cohort and investigate generator",
+    "evidence": [
+      "S3",
+      "S6",
+      "S58"
+    ],
+    "classification": "OFFICIAL REQUIREMENT",
+    "exceptions": "None"
+  },
+  {
+    "id": "D28",
+    "discipline": "GEO",
+    "priority": "Medium",
+    "owner": "AI",
+    "applicability": "measurement",
+    "requirement": "Evaluate grounded mentions",
+    "implementation": "Freeze prompts, markets and competitors then inspect linked passages",
+    "validation": "Report denominators, unsupported claims and missing runs",
+    "failure_response": "Reject biased comparisons and repeat panel",
+    "evidence": [
+      "S9",
+      "S41",
+      "S48",
+      "S54"
+    ],
+    "classification": "EXPERIMENTAL",
+    "exceptions": "No permitted access"
+  },
+  {
+    "id": "D29",
+    "discipline": "SEO",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "measurement",
+    "requirement": "Monitor eligible outcomes",
+    "implementation": "Segment index selection, clicks and conversions by template and market",
+    "validation": "Compare equivalent windows and annotate releases",
+    "failure_response": "Triage anomalies by layer",
+    "evidence": [
+      "S33",
+      "S34",
+      "S35",
+      "S52"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Low data reported separately"
+  },
+  {
+    "id": "D30",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "AI",
+    "applicability": "all",
+    "requirement": "Require release evidence",
+    "implementation": "Bind scope, results and exceptions to candidate and environment",
+    "validation": "Run gate and inspect artifacts for missing or skipped checks",
+    "failure_response": "Hold readiness until resolved",
+    "evidence": [
+      "S1",
+      "S45"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Local governance"
+  },
+  {
+    "id": "D31",
+    "discipline": "Shared",
+    "priority": "High",
+    "owner": "AI",
+    "applicability": "commerce",
+    "requirement": "Synchronize product details",
+    "implementation": "Render approved price, currency, availability and variant state from inventory",
+    "validation": "Compare page, checkout, feed and selected feature schema at same timestamp",
+    "failure_response": "Suppress inconsistent offer",
+    "evidence": [
+      "S29",
+      "S62"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "No offers"
+  },
+  {
+    "id": "D32",
+    "discipline": "GEO",
+    "priority": "Medium",
+    "owner": "AI",
+    "applicability": "research",
+    "requirement": "Publish defensible original evidence",
+    "implementation": "Describe sample, method, dates, limitations and reproducible aggregate",
+    "validation": "Recalculate headline and check rights and attribution",
+    "failure_response": "Withhold result if unsupported",
+    "evidence": [
+      "S6",
+      "S9",
+      "S48"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "No original research"
+  },
+  {
+    "id": "D33",
+    "discipline": "GEO",
+    "priority": "High",
+    "owner": "Human",
+    "applicability": "policy",
+    "requirement": "Record material rights choice",
+    "implementation": "Review content inventory and permitted uses per service",
+    "validation": "Supply dated decision with scope",
+    "failure_response": "Preserve prior settings pending authority",
+    "evidence": [
+      "S8",
+      "S38"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Existing approved policy"
+  },
+  {
+    "id": "D34",
+    "discipline": "Shared",
+    "priority": "Critical",
+    "owner": "Human",
+    "applicability": "approval",
+    "requirement": "Authorize contested material claims",
+    "implementation": "Resolve conflicts using authoritative product records",
+    "validation": "Provide dated approved wording or rejection",
+    "failure_response": "Withhold disputed claim",
+    "evidence": [
+      "S6",
+      "S29"
+    ],
+    "classification": "ESTABLISHED ENGINEERING PRACTICE",
+    "exceptions": "Unambiguous approved source"
+  }
+]

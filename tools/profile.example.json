@@ -1,0 +1,29 @@
+{
+  "origin": "https://example.org",
+  "public": {
+    "/": "Example service",
+    "/docs": "Export data"
+  },
+  "seeds": [
+    "/"
+  ],
+  "private": {
+    "/account": 401
+  },
+  "errors": {
+    "/missing-test": 404
+  },
+  "moves": {
+    "/guide": [
+      301,
+      "/docs"
+    ]
+  },
+  "canary": "SYNTHETIC_PRIVATE_MARKER",
+  "robots": [
+    "User-agent: *",
+    "Allow: /"
+  ],
+  "sitemap": "/sitemap.xml",
+  "other": []
+}

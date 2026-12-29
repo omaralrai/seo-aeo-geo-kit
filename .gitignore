@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+discovery-profile.json
+discovery-report.json
+playwright-report/
+test-results/
+.DS_Store

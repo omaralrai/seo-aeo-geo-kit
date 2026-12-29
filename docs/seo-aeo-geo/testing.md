@@ -16,9 +16,17 @@ The first three steps prepare and exercise synthetic routes. The final two requi
 
 ### Choose the scope
 
-For one trusted page use the README command. It follows at most five redirects and reads up to 8 MB per response. No browser, crawling or profile is required. It checks successful HTML, HTTPS, title, preview and indexing hints and, when present, canonical shape, descriptions and JSON-LD syntax. A missing description is allowed. A noindex result on an unknown URL is advisory. The tool cannot infer business intent.
+For one trusted page use the README command. It follows at most five redirects and reads up to 8 MB per response. No browser, crawling or profile is required. The README lists its checks. It also requests robots.txt, and `--links` requests up to 50 same-site links and images. A missing description or canonical link is a note. A noindex result, a blocked search crawler or a refused request on an unknown URL is advisory. HTTPS is not checked on local addresses. The tool cannot infer business intent.
 
-For an inventory use the checkout with the browser dependencies. Run `python tools/discovery.py audit discovery-profile.json --json audit.json --html audit.html`. Exit 0 means no component errors, 1 means errors, 2 means invalid input or command. Inspect findings, checks and coverage in JSON. Raw and rendered findings are separate. Malformed profiles can stop execution. Unavailable responses or browser contexts limit dependent checks. A checked ID identifies a component only.
+For an inventory use the checkout with the browser dependencies. Run `python tools/discovery.py audit discovery-profile.json --json audit.json --html audit.html`. Exit 0 means no component errors, 1 means errors, 2 means invalid input or command. Inspect findings, checks and coverage in JSON. An issue seen in both the HTML source and the rendered page is one finding with two stages. `summary` separates a finished scan, passing checks and full compliance, which the tool never claims. Profile mistakes are listed together before any request is made. Unavailable responses or browser contexts limit dependent checks. A checked ID identifies a component only.
+
+### Generate a profile
+
+`python tools/discovery.py init https://example.com/ --crawl 25` writes discovery-profile.json and never replaces an existing file. It records current behavior, including mistakes. Confirm each entry, add private routes that nothing links to, plant the canary and add only facts you have verified. Pages whose text needs JavaScript, and pages with noindex, go under other.
+
+### Answers and claims
+
+Question headings and `summary` questions need visible text of their own. The checks flag missing answers, answers of a word or two and answers that point elsewhere. Question words are recognized in English, and question marks in Latin and Arabic script. FAQ and price markup is compared with page text. When approved wording appears with another number, D25 gets an advisory. Results list up to 20 claims per page for review. None of this shows that an answer is good or true.
 
 ### Profile fields
 
@@ -26,10 +34,10 @@ Start with tools/profile.example.json. Use only trusted targets including redire
 
 - origin is HTTPS without trailing slash, or HTTP loopback. public maps paths to stable visible text. seeds lists real entry pages. other lists additional internal 200 destinations. moves maps an old path to [status, public path]. errors maps missing paths to 404 or 410.
 - private maps paths to 401, 403, 404 or 410, or an exact login response such as `{ "status": 302, "login": "/login" }`. Links to those paths are allowed. Denial checks inspect the first response and synthetic canary only. Test the login destination and cross-tenant behavior separately.
-- robots lists approved lines. sitemap supports plain same-origin urlsets or sitemap indexes, up to 100 files in total, matching the public inventory exactly. Validate compressed, cross-host and larger maps separately.
+- robots lists the approved rules. The audit compares permissions, so comments, blank lines and order do not matter. crawlers maps a crawler to true or false, such as `{"OAI-SearchBot": true, "GPTBot": false}`, and tests it on every public page. Googlebot is expected to have access unless you set it to false. sitemap supports plain same-origin urlsets or sitemap indexes, up to 100 files in total, matching the public inventory exactly. Validate compressed, cross-host and larger maps separately.
 - Only add trusted script, font, media, style and image origins to asset_origins. Cross-origin APIs remain blocked. The browser uses Chromium at 390 pixels, with a fresh context per URL. Test desktop, delayed rendering and real edge behavior separately.
 - Set require_description to true for a stricter local policy. canonical optionally maps paths to absolute preferred targets. snippet_targets lists paths requiring preview access. Validate canonical target eligibility separately.
-- answers checks required phrases between the named heading and the next heading. facts checks approved phrases against source text and browser body text. Both are literal checks. They cannot detect contradictory wording, validate truth or predict citations. Review D22 and D25 manually as well.
+- answers checks required phrases between the named heading and the next heading. facts checks approved phrases against source text and browser body text. Both match exact wording, ignoring line breaks and inline tags. Text hidden from readers does not count, except inside details elements. Off-screen or transparent text is not detected. A nearby English negation such as "never for" adds an advisory. forbidden lists claims that must not appear, such as `{"/": ["free forever"]}`. None of this can judge meaning, validate truth or predict citations. Review D22 and D25 manually as well.
 
 Example fields to merge into the sample after adapting them to the test product
 
@@ -39,6 +47,8 @@ Example fields to merge into the sample after adapting them to the test product
   "private": {"/account": {"status": 302, "login": "/login"}},
   "answers": {"/docs": [{"heading":"Export data","terms":["CSV","paid plans"]}]},
   "facts": {"/": {"plan availability":"Exports require a paid plan"}},
+  "forbidden": {"/": ["free forever"]},
+  "crawlers": {"OAI-SearchBot": true, "GPTBot": false},
   "snippet_targets": ["/docs"]
 }
 ~~~
@@ -68,10 +78,10 @@ Copy audit-template.json to an artifact named discovery-report.json. Supply exac
 }
 ~~~
 
-Each PASS must reference a JSON file below the report directory. Include rule, state, full commit, environment, inventory, review_type (AI or Human matching the rule owner), reviewer, procedure and observed result. Bind one record per rule to the same candidate. Example payload
+Each PASS must reference a JSON file below the report directory. Include rule, state, full commit, environment, inventory, review_type (AI or Human matching the rule owner), reviewer, utc, procedure and observed result. utc needs a time zone and cannot be in the future. Two rules cannot share the same procedure and observed text. Bind one record per rule to the same candidate. Example payload
 
 ~~~json
-{"rule":"D04","state":"PASS","commit":"REPLACE_WITH_FULL_SHA","environment":"staging","inventory":"routes-v3","review_type":"AI","reviewer":"build-742","procedure":"Anonymous GET and rendered answer comparison","observed":"All 12 public routes returned HTML 200 with the expected text. See protected job 742."}
+{"rule":"D04","state":"PASS","commit":"REPLACE_WITH_FULL_SHA","environment":"staging","inventory":"routes-v3","review_type":"AI","reviewer":"build-742","utc":"2026-12-29T10:00:00Z","procedure":"Anonymous GET and rendered answer comparison","observed":"All 12 public routes returned HTML 200 with the expected text. See protected job 742."}
 ~~~
 
 Compute the digest after saving the evidence, for example with `python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('evidence/D04.json').read_bytes()).hexdigest())"`. The checker rejects missing, altered and mismatched files. It cannot establish honesty, prove review identity or validate authorization. Use a trusted pipeline to enforce those. A component scan cannot generate a blanket PASS.

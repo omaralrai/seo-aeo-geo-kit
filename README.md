@@ -14,27 +14,62 @@ For example, an export guide should be easy to find, its sample should run, and 
 
 ## Check one page
 
-With pipx and Git installed, run this command on a trusted public URL. It installs from GitHub, with no profile, account or Chromium required.
+You need [Git](https://git-scm.com/downloads), Python 3.10 or newer and pipx.
+
+|System|Install pipx|
+|---|---|
+|Windows (PowerShell or CMD)|`py -m pip install --user pipx` then `py -m pipx ensurepath`|
+|macOS|`brew install pipx` then `pipx ensurepath`|
+|Debian or Ubuntu|`sudo apt install pipx` then `pipx ensurepath`|
+
+Open a new terminal, then run this on a page you trust. The command is the same on every system.
 
 ~~~sh
 pipx run --spec git+https://github.com/omaralrai/seo-aeo-geo-kit.git seo-aeo-geo-kit https://www.python.org/ --json audit.json --html audit.html
 ~~~
 
-Already installed the checkout dependencies? Run `python tools/discovery.py https://www.python.org/`. Results list the rule ID, severity, page and suggested fix for each finding. The [profile audit](docs/seo-aeo-geo/testing.md) adds browser rendering, login boundaries, sitemap indexes, answer qualifications and approved product facts.
+No account, API key, profile or Chromium is needed. Open `audit.html` to read the results. Give `audit.json` to a coding agent. Add `--links` to also request up to 50 links and images on the same site.
 
-**Coverage** · 16 rules have automated components across both modes, 16 rely on agent review and 2 require human decisions. A successful scan does not certify any complete rule. The optional evidence checker verifies file integrity and scope. Reviewers still determine whether evidence supports a release.
+Each finding shows what was found, what was expected and how to fix it. The scan checks
 
-## Before and after on public pages
+- the response, HTTPS, title, description, main heading, canonical link and JSON-LD syntax
+- indexing and snippet limits, in the page and in HTTP headers
+- whether robots.txt lets Googlebot, Bingbot and OAI-SearchBot fetch this page, and what it says to AI training crawlers
+- whether question headings have a complete, visible answer, and whether FAQ and price markup matches the page
+- page language, mobile viewport, image alternatives, vague link text and pages with little text before JavaScript runs
 
-On 29 December 2026 we passed each URL as the sole argument to the checkout CLI. Version 1.0 (571be15) required a mode and profile and stopped before fetching. Version 1.1 examined the returned HTML. Counts vary with page content.
+It also lists sentences that state a price, number, ranking or promise. No script can tell whether those are true, so a person or agent must confirm them.
 
-| Page | 1.0 URL only | 1.1 checks | Findings | IDs checked |
-|---|---|---:|---:|---|
-| [Python](https://www.python.org/) | No scan | 7 | 0 | D04 D06 D15 D17 D19 |
-| [W3C](https://www.w3.org/) | No scan | 6 | 0 | D04 D06 D15 D17 |
-| [Python docs](https://docs.python.org/3/) | No scan | 7 | 0 | D04 D06 D08 D15 D17 |
+## Go further
 
-These were individual page reads. No sites were modified. Zero findings says nothing about unchecked rules, search performance or AI visibility. The local suite below includes deliberately broken pages for testing failure reports.
+The commands below use the short name. Install it once with `pipx install git+https://github.com/omaralrai/seo-aeo-geo-kit.git`.
+
+|Goal|Command|
+|---|---|
+|Check up to 25 pages of a site|`seo-aeo-geo-kit https://example.com/ --crawl 25 --html site.html`|
+|Write a starter profile|`seo-aeo-geo-kit init https://example.com/`|
+|Audit a whole project in a browser|`seo-aeo-geo-kit audit discovery-profile.json --html audit.html`|
+|Start a sheet for AI answers|`seo-aeo-geo-kit citations-template`|
+|Score the answers you recorded|`seo-aeo-geo-kit citations ai-answers.csv --brand "Your brand" --domain example.com`|
+
+The crawl stays on one site, follows robots.txt, waits between requests and skips addresses with parameters. It finds repeated titles, broken links and pages that only the sitemap mentions.
+
+`init` records how the site is now, then lists what you must confirm. The audit needs a browser. Add it with `pipx inject seo-aeo-geo-kit playwright==1.58.0` and run `pipx run playwright==1.58.0 install chromium`. See the [testing guide](docs/seo-aeo-geo/testing.md).
+
+`citations` never contacts an AI provider. You collect the answers, following the [measurement plan](docs/seo-aeo-geo/measurement-plan.md), and it counts mentions, links to your site and supported claims.
+
+**Coverage** · 18 rules are partly automated across both modes, 14 rely on agent review and 2 need human decisions. No result certifies a whole rule. The evidence checker confirms that files are complete, dated and unaltered. It cannot prove that a review happened.
+
+## See it find problems
+
+[broken.html](examples/demo/broken.html) has deliberate mistakes and [fixed.html](examples/demo/fixed.html) corrects them. From a checkout, serve them with `python -m http.server 8000 --bind 127.0.0.1 --directory examples/demo` and scan each with `--links`.
+
+|Page|Problems|Advisories|Examples|
+|---|---:|---:|---|
+|broken.html|5|8|Empty title, invalid JSON-LD, broken link, missing image, conflicting canonical links|
+|fixed.html|0|0||
+
+The self-test checks these numbers.
 
 ## Try it locally
 
@@ -46,7 +81,7 @@ python -m playwright install chromium
 python tools/selftest.py
 ~~~
 
-The tests start a temporary loopback website and exercise a healthy case plus deliberately broken cases. They require no search account. Passing them verifies the fixture only.
+The tests start a temporary loopback website and exercise healthy and deliberately broken cases. They require no search account. Passing them verifies the fixture only.
 
 ## Adopt it in a project
 

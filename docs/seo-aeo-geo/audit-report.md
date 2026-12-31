@@ -2,7 +2,7 @@
 
 ## Version 1.3 verification scope
 
-The suite adds cases for question headings, FAQ and price markup, claims, changed numbers, bounded crawling, generated profiles, recorded AI answers and Windows text encoding. The workflow runs it on Linux, Windows and macOS. Read the workflow results before relying on a platform.
+The suite adds cases for question headings, FAQ and price markup, claims, changed numbers, bounded crawling, generated profiles, recorded AI answers and Windows text encoding. Every update runs it on Linux and Windows. The macOS workflow is started by hand. Read the workflow results before relying on a platform.
 
 ## Version 1.2 verification scope
 

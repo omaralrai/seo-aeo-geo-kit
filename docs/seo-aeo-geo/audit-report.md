@@ -1,5 +1,9 @@
 # Part one · Audit record
 
+## Changes after version 1.3
+
+The suite adds paired English and Arabic sentences for questions, answers and claims, the same weak page in both languages, addresses with Arabic words, language links and Arabic in redirected output.
+
 ## Version 1.3 verification scope
 
 The suite adds cases for question headings, FAQ and price markup, claims, changed numbers, bounded crawling, generated profiles, recorded AI answers and Windows text encoding. Every update runs it on Linux and Windows. The macOS workflow is started by hand. Read the workflow results before relying on a platform.

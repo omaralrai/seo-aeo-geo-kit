@@ -28,7 +28,7 @@ Open a new terminal, then run this on a page you trust. The command is the same 
 pipx run --spec git+https://github.com/omaralrai/seo-aeo-geo-kit.git seo-aeo-geo-kit https://www.python.org/ --json audit.json --html audit.html
 ~~~
 
-No account, API key, profile or Chromium is needed. Open `audit.html` to read the results. Give `audit.json` to a coding agent. Add `--links` to also request up to 50 links and images on the same site.
+No account, API key, profile or Chromium is needed. Open `audit.html` to read the results. Give `audit.json` to a coding agent. Add `--links` to also request up to 50 links and images on the same site, and the page's other language versions there. Save results with these files. Windows PowerShell 5 garbles Arabic when it saves the printed text with `>`.
 
 Each finding shows what was found, what was expected and how to fix it. The scan checks
 
@@ -37,8 +37,11 @@ Each finding shows what was found, what was expected and how to fix it. The scan
 - whether robots.txt lets Googlebot, Bingbot and OAI-SearchBot fetch this page, and what it says to AI training crawlers
 - whether question headings have a complete, visible answer, and whether FAQ and price markup matches the page
 - page language, mobile viewport, image alternatives, vague link text and pages with little text before JavaScript runs
+- whether links to other language versions (hreflang) are full addresses and include this page and, with `--links`, whether those versions load and link back
 
 It also lists sentences that state a price, number, ranking or promise. No script can tell whether those are true, so a person or agent must confirm them.
+
+The checks for questions, answers that point elsewhere, claims and vague links read English and Modern Standard Arabic. In other languages they rely on signs such as question marks, currency symbols and percent signs. The Arabic word lists are in [arabic.py](tools/arabic.py). Corrections are welcome.
 
 ## Go further
 
@@ -58,16 +61,18 @@ The crawl stays on one site, follows robots.txt, waits between requests and skip
 
 `citations` never contacts an AI provider. You collect the answers, following the [measurement plan](docs/seo-aeo-geo/measurement-plan.md), and it counts mentions, links to your site and supported claims.
 
-**Coverage** · 18 rules are partly automated across both modes, 14 rely on agent review and 2 need human decisions. No result certifies a whole rule. The evidence checker confirms that files are complete, dated and unaltered. It cannot prove that a review happened.
+**Coverage** · 19 rules are partly automated across both modes, 13 rely on agent review and 2 need human decisions. No result certifies a whole rule. The evidence checker confirms that files are complete, dated and unaltered. It cannot prove that a review happened.
 
 ## See it find problems
 
-[broken.html](examples/demo/broken.html) has deliberate mistakes and [fixed.html](examples/demo/fixed.html) corrects them. From a checkout, serve them with `python -m http.server 8000 --bind 127.0.0.1 --directory examples/demo` and scan each with `--links`.
+[broken.html](examples/demo/broken.html) has deliberate mistakes and [fixed.html](examples/demo/fixed.html) corrects them. [weak-en.html](examples/demo/weak-en.html) and [weak-ar.html](examples/demo/weak-ar.html) are the same weak page in English and Arabic. From a checkout, serve them with `python -m http.server 8000 --bind 127.0.0.1 --directory examples/demo` and scan each with `--links`.
 
 |Page|Problems|Advisories|Examples|
 |---|---:|---:|---|
 |broken.html|5|8|Empty title, invalid JSON-LD, broken link, missing image, conflicting canonical links|
 |fixed.html|0|0||
+|weak-en.html|0|5|Unanswered question, answer that points elsewhere, vague link, incomplete language links. Also lists four claims to confirm|
+|weak-ar.html|0|5|The same findings and claims, in Arabic|
 
 The self-test checks these numbers.
 

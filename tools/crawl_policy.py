@@ -13,6 +13,11 @@ def rule_for(bot):
     return "D05" if bot.lower() in ("googlebot", "bingbot") else "D26"
 
 
+def encoded(address):
+    """One spelling for an address, since Arabic letters, %d8 and %D8 can be equal."""
+    return re.sub("%[0-9a-fA-F]{2}", lambda m: m[0].upper(), requote_uri(address))
+
+
 def parse_robots(text):
     """Map each lower-case crawler token to its set of (allow, pattern) rules."""
     groups = {}
@@ -34,14 +39,14 @@ def parse_robots(text):
             reading_rules = True
             if value:
                 for agent in agents:
-                    groups[agent].add((key == "allow", requote_uri(value)))
+                    groups[agent].add((key == "allow", encoded(value)))
     return groups
 
 
 def allowed(groups, bot, path):
     """The longest matching pattern wins, and Allow wins a tie."""
     rules = groups.get(bot.lower(), groups.get("*", set()))
-    path = requote_uri(path)
+    path = encoded(path)
     best = (-1, True)
     for allow, pattern in rules:
         end = pattern.endswith("$")

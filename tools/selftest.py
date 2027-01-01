@@ -4,6 +4,7 @@ import copy
 import datetime as dt
 import json
 import os
+import re
 import tempfile
 import threading
 import unittest
@@ -11,7 +12,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import citations
-from answers import find_claims, is_question, other_numbers
+from answers import DEPENDS, find_claims, is_question, other_numbers
+from arabic import fold
 from crawl_policy import allowed, header_directives, parse_robots, policy
 from discovery import (
     NS,
@@ -45,6 +47,166 @@ def names(report, level=None):
 
 
 base_profile = json.loads((root / "tools/profile.example.json").read_bytes())
+
+
+def rows(text):
+    """Sentences in a plain table, so that anyone can add a line."""
+    return [[x.strip() for x in row.split("|")] for row in text.strip().splitlines()]
+
+
+# The same sentence in English and in Arabic must be listed for the same reason.
+CLAIMS = rows("""
+price | The plan costs 25 dinars a month. | تبلغ تكلفة الباقة 25 دينارًا في الشهر.
+price | It costs 25 JOD. | السعر 25 د.أ.
+price | From 100 Saudi riyals. | ابتداءً من ١٠٠ ريال سعودي.
+price | From 1,500 riyals a year. | ابتداءً من ١٬٥٠٠ ريالًا في السنة.
+price | From SAR 100 a month. | ابتداءً من 100 ر.س شهريًا.
+price | Setup costs 350 dirhams. | تكلفة الإعداد ٣٥٠ درهمًا.
+price | Hosting costs 5 dinars. | الاستضافة بـ٥ دنانير.
+price | It costs $25. | تبلغ التكلفة 25$ فقط.
+price | We raised 3 million dollars. | جمعنا 3 ملايين دولار.
+number | More than 1,200 clients use it. | يستخدمه أكثر من ١٬٢٠٠ عميل.
+number | We work with 35 clients. | نعمل مع 35 عميلًا.
+number | We work with 7 clients. | نعمل مع ٧ عملاء.
+number | 500+ companies trust us. | تثق بنا 500+ شركة.
+number | We have more than 300 clients. | يزيد عدد عملائنا على 300.
+number | We have 2 million users. | لدينا 2 مليون مستخدم.
+number | 98% of files arrive. | يصل ٩٨٪ من الملفات.
+number | 98 percent of files arrive. | يصل 98 بالمئة من الملفات.
+number | Exports run 10x faster. | تضاعفت سرعة التصدير 10 أضعاف.
+ranking | We are the best in Jordan. | نحن الأفضل في الأردن.
+ranking | The best software studio in Amman. | أفضل استوديو برمجيات في عمّان.
+ranking | We offer the best prices. | نقدّم أفضل الأسعار.
+ranking | The best to-do app in Jordan. | أفضل تطبيق للمهام في الأردن.
+ranking | The best time tracking software. | أفضل برنامج لتتبع الوقت.
+ranking | The best bank in Jordan. | أفضل بنك في الأردن.
+ranking | The best work environment. | أفضل بيئة عمل.
+ranking | The best shawarma in Amman. | أفضل شاورما في عمّان.
+ranking | Our app is the best way to send files. | تطبيقنا هو أفضل طريقة لإرسال الملفات.
+ranking | The fastest way to send files. | أسرع طريقة لإرسال الملفات.
+ranking | The leading studio in Jordan. | الاستوديو الرائد في الأردن.
+ranking | A leading company in design. | وشركة رائدة في التصميم.
+ranking | We are #1 in the region. | نحن رقم ١ في المنطقة.
+ranking | The number one studio in Jordan. | الاستوديو الأول في الأردن.
+ranking | The fastest service in Amman. | أسرع خدمة في عمّان.
+ranking | The largest store in the country. | أكبر متجر في البلاد.
+ranking | The most trusted name. | الاسم الأكثر ثقة.
+ranking | World-class support. | دعم فني بمستوى عالمي.
+ranking | An award-winning studio. | استوديو حائز على جوائز.
+promise | We guarantee that your files arrive. | نضمن وصول ملفاتكم.
+promise | And we guarantee it. | وسنضمنه لكم.
+promise | Guaranteed results. | نتائج مضمونة.
+promise | Comes with a one-year guarantee. | يأتي مع ضمان لمدة سنة.
+promise | Support is always available. | الدعم متاح دائمًا.
+promise | We never share your data. | لا نشارك بياناتكم أبدًا.
+promise | Your data is never sold. | لا يتم بيع بياناتكم أبدًا.
+promise | Credits never expire. | لا تنتهي صلاحية الرصيد أبدًا.
+promise | Our service never breaks. | خدمتنا لا تتعطل مطلقًا.
+promise | Our support never ends. | دعمنا لا ينتهي أبدًا.
+promise | Your files never get sent to anyone. | لا تُرسل ملفاتكم إلى أحد أبدًا.
+promise | The platform guarantees your rights. | تضمن المنصة حقوقكم.
+promise | The company guarantees delivery too. | كما تضمن الشركة وصول الملفات.
+promise | Don't worry we guarantee your rights. | لا تقلق فنحن نضمن لك حقوقك.
+promise | We don't just guarantee delivery. | لا نضمن وصول الملفات فحسب.
+promise | No worries, we are always with you. | لا داعي للقلق فنحن دائمًا معكم.
+promise | Others are late, and we always arrive. | يتأخر الآخرون ونحن نصل دائمًا.
+promise | Unlimited storage. | مساحة تخزين بلا حدود.
+promise | Unlimited users. | عدد غير محدود من المستخدمين.
+promise | Free forever. | مجاني إلى الأبد.
+promise | A risk-free trial. | تجربة بلا مخاطر.
+promise | A certified partner. | شريك معتمد.
+promise | Compliant with privacy laws. | متوافق مع قوانين الخصوصية.
+""")
+# These use the same words without claiming anything.
+NO_CLAIMS = rows("""
+Small fixes never get done. | لا تُنجز الإصلاحات الصغيرة أبدًا.
+Small fixes always get postponed. | تتأجّل الإصلاحات الصغيرة دائمًا.
+An app that was never finished. | تطبيق لم يكتمل أبدًا.
+The numbers never match. | لا تتطابق الأرقام أبدًا.
+The best part of our day. | أفضل جزء من يومنا.
+The best way to export is CSV. | أفضل طريقة للتصدير هي ملف CSV.
+What is the best way to export? | ما أفضل طريقة للتصدير؟
+We look for the best way to help. | نبحث عن أفضل طريقة للمساعدة.
+The best ways to export records | أفضل الطرق لتصدير السجلات
+Best practices for passwords. | أفضل الممارسات لكلمات المرور.
+It is best to keep a copy. | من الأفضل أن تحتفظوا بنسخة.
+We do our best to answer quickly. | نبذل أفضل ما لدينا للرد بسرعة.
+Better results for your clients. | نتائج أفضل لعملائكم.
+A better experience on every visit. | تجربة أفضل في كل زيارة.
+Better results at a lower cost. | نتائج أفضل بتكلفة أقل.
+Larger sites need more time. | تحتاج المواقع الأكبر حجمًا إلى وقت أطول.
+A change for the better. | تغيير للأفضل.
+As soon as possible. | في أسرع وقت ممكن.
+Start now. | ابدأ الآن.
+Then start today. | ثم ابدأ اليوم.
+The first step is simple. | الخطوة الأولى بسيطة.
+Our first office in Jordan. | افتتحنا فرعنا الأول في الأردن.
+The first of January. | الأول من يناير.
+Step #1: open the file. | الخطوة رقم 1: افتحوا الملف.
+Use at least one number. | يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.
+We cannot guarantee a ranking. | لا يمكننا أن نضمن ترتيبًا محددًا.
+Results are not guaranteed. | النتائج غير مضمونة.
+We can't always answer at once. | لا نستطيع الرد دائمًا على الفور.
+To ensure that files arrive. | لضمان وصول الملفات.
+Within the budget. | ضمن الميزانية.
+The project included a dashboard. | تضمّن المشروع لوحة تحكم.
+The work also included a new logo. | كما تضمن العمل تصميم شعار جديد.
+The content of the page. | مضمون الصفحة.
+Quality assurance. | ضمان الجودة.
+Social security. | مؤسسة الضمان الاجتماعي.
+Entrepreneurs in Amman. | رواد الأعمال في عمّان.
+Doctors Without Borders. | منظمة أطباء بلا حدود.
+It depends on the type of file. | معتمد على نوع الملف.
+It works with phones and tablets. | متوافق مع الهواتف والأجهزة اللوحية.
+Dr. Ahmad wrote this in 2024. | كتبه د. أحمد عام 2024.
+The meeting lasts 10 minutes. | يستغرق الاجتماع 10 دقائق.
+""")
+QUESTIONS = rows("""
+How do I export my records | كيف أصدّر سجلاتي
+How we work | كيف نعمل
+How to export records | كيفية تصدير السجلات
+And how do I pay? | وكيف أدفع
+What is the difference between plans | ما الفرق بين الباقات
+What do you need from us | ماذا تحتاجون منا
+When can I cancel | متى يمكنني الإلغاء
+Where are my files stored | أين تُحفظ ملفاتي
+From where do I start? | من أين أبدأ
+Why choose our studio | لماذا تختارون الاستوديو
+Can I cancel at any time | هل يمكنني الإلغاء في أي وقت
+How much does it cost | كم تبلغ التكلفة
+Who we are | من نحن
+Who owns the code | من يملك الشيفرة
+Who is it for | لمن هذه الخدمة
+Which plan suits me | أي باقة تناسبني
+""")
+NOT_QUESTIONS = rows("""
+From idea to launch | من الفكرة إلى الإطلاق
+From our work | من أعمالنا
+From January to March | من يناير إلى مارس
+After launch | ما بعد الإطلاق
+Behind the scenes | ما وراء الكواليس
+Any time and any place | أي وقت ومن أي مكان
+For anyone in a hurry | لمن يبحث عن السرعة
+Number of orders | كمية الطلبات
+Wherever you are | أينما كنتم
+Plans and prices | الباقات والأسعار
+""")
+LEANING = rows("""
+As mentioned above, open the menu. | كما ذكرنا أعلاه، افتحوا القائمة.
+Yes, as we explained. | نعم، وكما أوضحنا سابقًا.
+No, see above. | لا، انظروا أعلاه.
+See the previous section. | راجعوا القسم السابق.
+Refer to the previous answer. | ارجعوا إلى الإجابة السابقة.
+As above, it is free. | كما هو موضّح أعلاه، الخدمة مجانية.
+(See below) for the prices. | (انظر الجدول أدناه) لمعرفة الأسعار.
+""")
+COMPLETE = rows("""
+You can also export files as CSV. | كما يمكنكم تصدير الملفات بصيغة CSV.
+Yes, it is free for five users. | نعم، الخدمة مجانية لخمسة مستخدمين.
+Check the last orders in your account. | راجعوا الطلبات السابقة من صفحة الحساب.
+Like any program, it needs updates. | مثل أي برنامج آخر، يحتاج إلى تحديث.
+We have worked with such companies. | سبق لنا العمل مع شركات مشابهة.
+""")
 
 
 class Fixture(BaseHTTPRequestHandler):
@@ -620,6 +782,229 @@ class Tests(unittest.TestCase):
             "same numbers as approved: Costs $10 a month", names(r, "warning")
         )
         self.assertNotIn("ZZ-MARKER", json.dumps(r) + as_html(r))
+
+    def same_in_both(self, table, check, expected):
+        """Diacritics and direction marks are optional, so they must not matter."""
+        for pair in table:
+            for text in pair:
+                for x in (text, re.sub("[\u064b-\u0652]", "", text), "\u200f" + text):
+                    self.assertEqual(check(x), expected, text)
+
+    def test_claims_in_both_languages(self):
+        def kinds(text):
+            return [c["kinds"] for c in find_claims([text])]
+
+        for kind, *pair in CLAIMS:
+            self.same_in_both([pair], kinds, [[kind]])
+        self.same_in_both(NO_CLAIMS, kinds, [])
+        self.assertEqual(kinds("يصل %98 من الملفات."), [["number"]])
+        self.assertEqual(kinds("Use %20 for a space."), [])
+        self.assertEqual(kinds("1,2" * 9000 + " clients."), [["number"]])
+        price = "السعر 25 د. أ في الشهر."
+        self.assertEqual(find_claims([price + " شكرًا."])[0]["text"], price)
+        arabic = CLAIMS[0][2]
+        self.assertEqual(find_claims([arabic], [arabic])[0]["text"], arabic)
+        self.assertTrue(find_claims([arabic], [arabic])[0]["matches_approved_fact"])
+
+    def test_questions_in_both_languages(self):
+        self.same_in_both(QUESTIONS, is_question, True)
+        self.same_in_both(NOT_QUESTIONS, is_question, False)
+        self.assertFalse(is_question("كيف"))
+        self.assertFalse(is_question("كيف أصدّر سجلاتي " * 7))
+
+    def test_leaning_answers_in_both_languages(self):
+        def leans(text):
+            return bool(DEPENDS.match(fold(text)))
+
+        self.same_in_both(LEANING, leans, True)
+        self.same_in_both(COMPLETE, leans, False)
+        html = "<h2>كيف أصدّر سجلاتي</h2><p>{}</p>"
+        for answer, expected in (
+            ("كما ذكرنا أعلاه، افتحوا القائمة.", {"answers stand alone"}),
+            ("نَعَمْ، مَجَّانًا.", {"answers stand alone"}),
+            ("افتحوا القائمة ثم اختاروا «تصدير».", set()),
+        ):
+            r = inspect(PAGE.format(html.format(answer)))
+            self.assertEqual(names(r), expected, answer)
+
+    def test_arabic_spelling(self):
+        self.assertEqual(fold("\u200fكَيْفَ أَبْدَأُ"), fold("كيف أبدأ"))
+        self.assertEqual(fold("١٬٢٠٠٫٥٪"), "1,200.5%")
+        self.assertEqual(fold("\ufef7ي"), fold("لأي"))
+        self.assertNotEqual(fold("ابدأ"), fold("أبدًا"))
+        self.assertEqual(fold("Best price: $5"), "Best price: $5")
+
+    def test_arabic_numbers_match(self):
+        offer = json.dumps({"@type": "Offer", "price": "1200.00"})
+        tag = f'<script type="application/ld+json">{offer}</script>'
+        for price, expected in (
+            ("١٬٢٠٠ دينار", set()),
+            ("١٬٣٠٠ دينار", {"price markup matches page"}),
+        ):
+            r = inspect(PAGE.format(f"<p>السعر {price}</p>{tag}"))
+            self.assertEqual(names(r), expected, price)
+        fact = "تشمل الباقة 10,000 سجل"
+        self.assertEqual(other_numbers(fact, "تشمل الباقة ١٠٬٠٠٠ سجل."), [])
+        self.assertEqual(
+            other_numbers(fact, "تشمل الباقة ٥٬٠٠٠ سجل."), ["تشمل الباقة ٥٬٠٠٠ سجل"]
+        )
+
+    def test_arabic_links_and_negation(self):
+        for text, expected in (
+            ("اضغط هنا", {"descriptive links"}),
+            ("اقرأ المزيد \u2190", {"descriptive links"}),
+            ("دليل تصدير السجلات", set()),
+        ):
+            r = inspect(PAGE.format(f'<a href="/x">{text}</a>'))
+            self.assertEqual(names(r), expected, text)
+        fact = dict(SIMPLE, facts={"/": {"use": "للاختبار المحلي"}})
+        for text, expected in (
+            ("هذه النسخة ليست للاختبار المحلي.", {"approved fact: use wording"}),
+            ("ليست للبيع؛ هذه النسخة للاختبار المحلي.", set()),
+        ):
+            r = inspect(PAGE.format(f"<p>{text}</p>"), fact)
+            self.assertEqual(names(r, "warning"), expected, text)
+
+    def test_weak_pages_match_in_both_languages(self):
+        for name in ("weak-en", "weak-ar", "fixed"):
+            body = (root / f"examples/demo/{name}.html").read_text(encoding="utf8")
+            self.site.extra[f"/{name}.html"] = (200, {}, body)
+        found = []
+        for name in ("weak-en", "weak-ar"):
+            r = scan(f"{self.site.origin}/{name}.html", links=True)
+            s = r["summary"]
+            self.assertEqual((s["errors"], s["advisories"]), (0, 5), as_text(r))
+            self.assertEqual(len(r["claims"]), 4)
+            found.append(
+                (
+                    [(f["rule"], f["check"]) for f in r["findings"]],
+                    [c["kinds"] for c in r["claims"]],
+                )
+            )
+        self.assertEqual(*found)
+        self.assertIn('<td dir="auto">نضمن وصول كل ملف.</td>', as_html(r))
+
+    def test_redirected_output_keeps_arabic(self):
+        import subprocess
+        import sys
+
+        body = (root / "examples/demo/weak-ar.html").read_text(encoding="utf8")
+        self.site.extra = {"/weak-ar.html": (200, {}, body)}
+        # The C locale causes elsewhere what an old code page causes on Windows.
+        env = dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C")
+        env.pop("PYTHONIOENCODING", None)
+        url = self.site.origin + "/weak-ar.html"
+        done = subprocess.run(
+            [sys.executable, str(root / "tools/discovery.py"), url],
+            capture_output=True,
+            check=False,
+            env=env,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("نضمن وصول كل ملف.", done.stdout.decode("utf8"))
+
+    def publish(self, **pages):
+        """Publish small pages, each with the addresses in its hreflang links."""
+        o = self.site.origin
+        for name, links in pages.items():
+            tags = "".join(
+                f'<link rel="alternate" hreflang="{code}" href="{address}">'
+                for code, address in (x.split("=", 1) for x in links.split())
+            ).replace("href=\"/", f'href="{o}/')
+            self.site.extra[f"/{name}"] = (
+                200,
+                {},
+                f"{HEAD}<title>Page {name}</title>{tags}</head><h1>{name}</h1>"
+                "<a href='/en'>English</a> <a href='/ar'>Arabic</a>",
+            )
+
+    def language_findings(self, r):
+        return {(f["check"], f["level"]) for f in r["findings"] if f["rule"] == "D20"}
+
+    def test_language_links(self):
+        both = "en=/en ar=/ar"
+        self.site.extra["/start"] = (302, {"Location": "/en"}, "")
+        for en, ar, expected in (
+            (both, both, None),
+            (both + "#top", both, None),
+            # A default address may send visitors on to their own language.
+            (both + " x-default=/start", both, None),
+            (both + " fr=/start", both, ("language versions load", "warning")),
+            (both + " fr=/gone", both, ("language versions load", "error")),
+            ("ar=/ar", both, ("language links include this page", "warning")),
+            (both, "ar=/ar", ("language versions link back", "warning")),
+            (
+                "en=/en ar=ar",
+                both,
+                ("language links are full addresses", "warning"),
+            ),
+            (
+                both + " fr=http://[bad",
+                both,
+                ("language links are full addresses", "warning"),
+            ),
+        ):
+            self.publish(en=en, ar=ar)
+            r = scan(self.site.origin + "/en", links=True)
+            found = self.language_findings(r)
+            self.assertEqual(found, {expected} if expected else set(), (en, ar))
+        r = scan(self.site.origin + "/docs", links=True)
+        self.assertEqual(r["coverage"]["D20"]["component"], "unchecked")
+        # The home page has the same address with and without its final slash.
+        self.publish(en="en=/ ar=/ar")
+        self.site.extra["/"] = self.site.extra["/en"]
+        r = scan(self.site.origin)
+        self.assertEqual(self.language_findings(r), set())
+
+    def test_unopened_language_versions_are_unknown(self):
+        o = self.site.origin
+        self.publish(en="en=/en ar=/ar", ar="ar=/ar")
+        r = scan(o + "/en")
+        self.assertEqual(self.language_findings(r), set())
+        self.assertIn("Language versions not opened: 1 of 1", as_text(r))
+        self.assertIn("Add --links", as_text(r))
+        # Another site is never requested.
+        self.publish(en="en=/en ar=https://other.example/ar")
+        r = scan(o + "/en", links=True)
+        self.assertEqual(self.language_findings(r), set())
+        self.assertIn("link back is unknown", as_text(r))
+
+    def test_language_links_across_a_site(self):
+        both = "en=/en ar=/ar"
+        self.publish(en=both, ar=both, fr="fr=/fr en=/en")
+        profile = dict(
+            SIMPLE,
+            origin=self.site.origin,
+            public={"/fr": "fr", "/en": "en", "/ar": "ar"},
+            seeds=["/fr"],
+            private={},
+        )
+        for r in (crawl_site(self.site.origin + "/fr", 9), audit(profile)):
+            # English and Arabic list each other. Neither of them lists French.
+            self.assertEqual(
+                [(f["path"], f["check"]) for f in r["findings"] if f["rule"] == "D20"],
+                [("/fr", "language versions link back")],
+            )
+
+    def test_arabic_addresses(self):
+        """Browsers show Arabic words in an address. Servers receive codes."""
+        o = self.site.origin
+        word, upper = "/خدمات", "/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA"
+        spellings = (word, upper, upper.lower())
+        for written in spellings:
+            self.site.extra = {}
+            links = f'<link rel="canonical" href="{o}{written}">'
+            links += f'<link rel="alternate" hreflang="ar" href="{o}{written}">'
+            page = PAGE.format("").replace("</head>", links + "</head>")
+            self.assertIn(links, page)
+            for x in spellings:
+                self.site.extra[x] = (200, {}, page)
+            rule = f"User-agent: GPTBot\nDisallow: {written}"
+            self.site.extra["/robots.txt"] = (200, {}, rule)
+            for asked in spellings:
+                r = scan(o + asked)
+                self.assertEqual(r["findings"], [], (written, asked))
+                self.assertIn("GPTBot (AI training use) is blocked", as_text(r))
 
     def small_site(self):
         o = self.site.origin

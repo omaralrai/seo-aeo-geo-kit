@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 
 if __package__:
-    from . import citations
+    from . import arabic, citations
     from .answers import (
         check_answers,
         check_markup_matches,
@@ -35,6 +36,7 @@ if __package__:
         SEARCH_BOTS,
         TRAINING_BOTS,
         allowed,
+        encoded,
         header_directives,
         parse_robots,
         policy,
@@ -42,6 +44,7 @@ if __package__:
     )
     from .render import as_html, as_text
 else:
+    import arabic
     import citations
     from answers import (
         check_answers,
@@ -60,6 +63,7 @@ else:
         SEARCH_BOTS,
         TRAINING_BOTS,
         allowed,
+        encoded,
         header_directives,
         parse_robots,
         policy,
@@ -81,6 +85,7 @@ INLINE = set(
 )
 UNSEEN = {"head", "title", "script", "style", "template", "noscript"}
 GENERIC_LINKS = {"click here", "here", "read more", "learn more", "more", "link"}
+GENERIC_LINKS |= arabic.LINKS
 LOOPBACK = ("localhost", "127.0.0.1", "::1")
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
@@ -339,12 +344,14 @@ def section(doc, heading):
 
 
 def negated(phrase, text):
-    """Spot English wording such as 'never for <phrase>'. A hint, not a verdict."""
+    """Spot wording such as 'never for <phrase>'. A hint, not a verdict."""
     for m in re.finditer(re.escape(phrase), text):
-        before = re.split(r"[.!?;]", text[: m.start()])[-1].split()[-4:]
+        before = re.split(r"[.!?;\u061f\u061b]", text[: m.start()])[-1].split()[-4:]
         if any(
             re.fullmatch(
-                r"not|never|no|without|cannot|\w+n['\u2019]t", w.strip(","), re.I
+                r"not|never|no|without|cannot|\w+n['\u2019]t|" + arabic.NEGATIVE,
+                arabic.fold(w).strip(",\u060c"),
+                re.I,
             )
             for w in before
         ):
@@ -409,7 +416,8 @@ def check_canonical(rep, test, p, url, canon, profile):
 
     def same_page(x):
         u = urlsplit(x)
-        return u.scheme, u.netloc.lower(), re.sub(r"/index\.html?$", "/", u.path or "/")
+        path = re.sub(r"/index\.html?$", "/", encoded(u.path or "/"))
+        return u.scheme, u.netloc.lower(), path
 
     valid = len(canon) == 1 and urlsplit(canon[0]).scheme in ("http", "https")
     test(
@@ -708,7 +716,9 @@ def check_structure(test, doc, url):
             a
             for a in links
             if not a.get("aria-label")
-            and a.get_text(" ", strip=True).lower().strip(".>\u00bb\u2192 ")
+            and arabic.fold(a.get_text(" ", strip=True))
+            .lower()
+            .strip(".\u2026<>\u00ab\u00bb\u2190\u2192 ")
             in GENERIC_LINKS
         ]
         test(
@@ -815,8 +825,122 @@ def check_links(rep, path, url, doc, limit=50):
         rep.note("D12", path, f"Checked {limit} of {len(targets)} links and images.")
 
 
+def whole_address(url, href=""):
+    """The address a link leads to, without its fragment. None when it is not valid."""
+    try:
+        u = urlsplit(urljoin(url, href.strip()))
+    except ValueError:
+        return None
+    return u._replace(
+        netloc=u.netloc.lower(),
+        path=encoded(u.path or "/"),
+        query=encoded(u.query),
+        fragment="",
+    ).geturl()
+
+
+def language_links(doc, url):
+    """Addresses of the page's language versions, each with its hreflang codes."""
+    out = {}
+    for x in doc.select('link[rel~="alternate" i][hreflang][href]'):
+        target = whole_address(url, x["href"])
+        out.setdefault(target, set()).add(x["hreflang"].strip().lower())
+    out.pop(None, None)
+    return out
+
+
+def check_languages(rep, path, url, doc, read, hint="", limit=50):
+    """Each version should list itself, load and link back. read(url) returns the
+    status and the page, or None for a page that was not opened."""
+
+    def test(name, ok, fix, bad, good, expected, level="warning"):
+        rep.test("D20", path, name, ok, fix, level, good if ok else bad, expected)
+
+    written = [
+        x["href"].strip()
+        for x in doc.select('link[rel~="alternate" i][hreflang][href]')
+    ]
+    if not written:
+        return
+    partial = [x for x in written if not re.match(r"https?://[^\s/\[]", x, re.I)]
+    test(
+        "language links are full addresses",
+        not partial,
+        "Write the whole address in every hreflang link, starting with https://.",
+        f"Not a full address: {safe_url(partial[0])}" if partial else "",
+        f"Checked {len(written)}",
+        "Addresses such as https://example.com/ar",
+    )
+    links = language_links(doc, url)
+    canon = doc.select_one('link[rel~="canonical" i][href]')
+    own = {whole_address(url), whole_address(url, canon["href"] if canon else "")}
+    test(
+        "language links include this page",
+        bool(own & links.keys()),
+        "Add an hreflang link from this page to itself.",
+        f"Only other addresses, such as {safe_url(min(links))}" if links else "None",
+        "This page is listed",
+        "This page and every other version",
+    )
+    others = sorted(links.keys() - own)
+    known = {x: read(x) for x in others[:limit]}
+    known = {
+        x: (status, page)
+        for x, (status, page) in known.items()
+        if status in (200, 301, 302, 303, 307, 308, 404, 410)
+    }
+    if len(known) < len(others):
+        rep.note(
+            "D20",
+            path,
+            f"Language versions not opened: {len(others) - len(known)} of "
+            f"{len(others)}. Whether they load and link back is unknown.{hint}",
+        )
+    # A default address may send visitors on to their own language.
+    known = {
+        x: (status, page)
+        for x, (status, page) in known.items()
+        if links[x] != {"x-default"} or not 300 <= status < 400
+    }
+    if not known:
+        return
+    broken = [(x, status) for x, (status, _) in known.items() if status != 200]
+    test(
+        "language versions load",
+        not broken,
+        "Link to the final address of a working page, or remove the hreflang link.",
+        f"HTTP {broken[0][1]} at {safe_url(broken[0][0])}" if broken else "",
+        f"Opened {len(known)}",
+        "HTTP 200 at every address",
+        "error" if any(status >= 400 for _, status in broken) else "warning",
+    )
+    loaded = {x: page for x, (status, page) in known.items() if status == 200}
+    silent = [x for x, page in loaded.items() if not own & language_links(page, x).keys()]
+    if loaded:
+        test(
+            "language versions link back",
+            not silent,
+            "Add an hreflang link back to this page. Google ignores one-way links.",
+            f"No link back from {safe_url(silent[0])}" if silent else "",
+            f"Checked {len(loaded)}",
+            "Every version links to every other version",
+        )
+
+
 def scan(url, links=False):
     rep = Report("single", safe_url(url))
+
+    def read(target):
+        if not links or origin_of(target) != origin_of(url):
+            return None, None
+        try:
+            r = read_response(target)
+        except (requests.RequestException, ValueError):
+            return None, None
+        return r.status_code, BeautifulSoup(
+            r.content.decode("utf8", "replace"), "html.parser"
+        )
+
     for _ in range(6):
         u = valid_url(url)
         path = u.scheme + "://" + u.netloc + u.path
@@ -900,6 +1024,8 @@ def scan(url, links=False):
                     f"{bot} (AI training use) is {'allowed' if can else 'blocked'}. "
                     "Either can be right. It is your decision.",
                 )
+        hint = "" if links else " Add --links to open those on this site."
+        check_languages(rep, path, url, doc, read, hint)
         if links:
             check_links(rep, path, url, doc)
         break
@@ -971,6 +1097,10 @@ def crawl_site(url, limit):
             "D04", base + start, "page response", "Start from a public page.", status
         )
     titles, descriptions = {}, {}
+    opened = {p: (200, doc) for p, (_, doc) in crawl.pages.items()}
+    opened |= {p: (status, None) for p, (status, _) in crawl.redirects.items()}
+    opened |= {p: (status, None) for p, status in crawl.failed.items()}
+    opened = {whole_address(base + p): found for p, found in opened.items()}
     for path, (r, doc) in crawl.pages.items():
         rep.test("D04", path, "page response", True, "", observed="HTTP 200")
         title, _ = inspect_page(
@@ -981,6 +1111,9 @@ def crawl_site(url, limit):
             x_robots(r),
             "raw",
             {},
+        )
+        check_languages(
+            rep, path, base + path, doc, lambda x: opened.get(x, (None, None))
         )
         meta = doc.select_one('meta[name="description" i]')
         description = " ".join(((meta.get("content") if meta else "") or "").split())
@@ -1558,6 +1691,7 @@ def audit(c):
     titles = set()
     graph = {p: set() for p in targets}
     loaded = []
+    opened = {}
     for p in targets:
         r = fetch(p, "D04")
         if r is None:
@@ -1577,7 +1711,7 @@ def audit(c):
             continue
         loaded.append(p)
         try:
-            title, _ = inspect_page(
+            title, doc = inspect_page(
                 rep,
                 p,
                 base + p,
@@ -1596,8 +1730,15 @@ def audit(c):
                 expected="A title no other public page uses",
             )
             titles.add(title)
+            opened[whole_address(base + p)] = (200, doc)
         except (ValueError, KeyError, TypeError) as e:
             rep.problem("D14", p, type(e).__name__, "Review markup and profile data.")
+    for p in targets:
+        _, doc = opened.get(whole_address(base + p), (None, None))
+        if doc:
+            check_languages(
+                rep, p, base + p, doc, lambda x: opened.get(x, (None, None))
+            )
     for p in c.get("other", []):
         r = fetch(p, "D12")
         if r is not None:
@@ -1763,9 +1904,11 @@ def main():
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
-        # Windows consoles may not have every character that a page title uses.
+        # A terminal knows its own encoding. Redirected output on Windows would use an
+        # old code page without Arabic, so send UTF-8 unless the user chose otherwise.
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
+            keep = stream.isatty() or os.environ.get("PYTHONIOENCODING")
+            stream.reconfigure(encoding=None if keep else "utf8", errors="replace")
     command = args.target
     if command in ("audit", "gate", "init", "citations") and not args.file:
         parser.error(f"{command} needs a {'URL' if command == 'init' else 'file'}")

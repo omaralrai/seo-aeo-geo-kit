@@ -16,7 +16,7 @@ The first three steps prepare and exercise synthetic routes. The final two requi
 
 ### Choose the scope
 
-For one trusted page use the README command. It follows at most five redirects and reads up to 8 MB per response. No browser, crawling or profile is required. The README lists its checks. It also requests robots.txt, and `--links` requests up to 50 same-site links and images. A missing description or canonical link is a note. A noindex result, a blocked search crawler or a refused request on an unknown URL is advisory. HTTPS is not checked on local addresses. The tool cannot infer business intent.
+For one trusted page use the README command. It follows at most five redirects and reads up to 8 MB per response. No browser, crawling or profile is required. The README lists its checks. It also requests robots.txt, and `--links` requests up to 50 same-site links and images, and up to 50 language versions on the same site. A missing description or canonical link is a note. A noindex result, a blocked search crawler or a refused request on an unknown URL is advisory. HTTPS is not checked on local addresses. The tool cannot infer business intent.
 
 For an inventory use the checkout with the browser dependencies. Run `python tools/discovery.py audit discovery-profile.json --json audit.json --html audit.html`. Exit 0 means no component errors, 1 means errors, 2 means invalid input or command. Inspect findings, checks and coverage in JSON. An issue seen in both the HTML source and the rendered page is one finding with two stages. `summary` separates a finished scan, passing checks and full compliance, which the tool never claims. Profile mistakes are listed together before any request is made. Unavailable responses or browser contexts limit dependent checks. A checked ID identifies a component only.
 
@@ -26,7 +26,11 @@ For an inventory use the checkout with the browser dependencies. Run `python too
 
 ### Answers and claims
 
-Question headings and `summary` questions need visible text of their own. The checks flag missing answers, answers of a word or two and answers that point elsewhere. Question words are recognized in English, and question marks in Latin and Arabic script. FAQ and price markup is compared with page text. When approved wording appears with another number, D25 gets an advisory. Results list up to 20 claims per page for review. None of this shows that an answer is good or true.
+Question headings and `summary` questions need visible text of their own. The checks flag missing answers, answers of a word or two and answers that point elsewhere. Question words, phrases such as "as mentioned above" and claims are recognized in English and Modern Standard Arabic, with or without diacritics and with either kind of digits. Other languages rely on question marks, currency symbols and percent signs. Common phrases such as "the best part" are not listed as claims. A phrase that could also be a claim is listed. FAQ and price markup is compared with page text. When approved wording appears with another number, D25 gets an advisory. Results list up to 20 claims per page for review. None of this shows that an answer is good or true.
+
+### Language versions
+
+For D20 the checks read hreflang links in the HTML. Each address must be complete, load without a redirect and link back, and the page must list itself. An x-default address may redirect. Versions on another site, or that were not opened, are reported as unknown. Language codes, hreflang in headers or sitemaps, and the quality of a translation need a separate review.
 
 ### Profile fields
 
@@ -37,7 +41,7 @@ Start with tools/profile.example.json. Use only trusted targets including redire
 - robots lists the approved rules. The audit compares permissions, so comments, blank lines and order do not matter. crawlers maps a crawler to true or false, such as `{"OAI-SearchBot": true, "GPTBot": false}`, and tests it on every public page. Googlebot is expected to have access unless you set it to false. sitemap supports plain same-origin urlsets or sitemap indexes, up to 100 files in total, matching the public inventory exactly. Validate compressed, cross-host and larger maps separately.
 - Only add trusted script, font, media, style and image origins to asset_origins. Cross-origin APIs remain blocked. The browser uses Chromium at 390 pixels, with a fresh context per URL. Test desktop, delayed rendering and real edge behavior separately.
 - Set require_description to true for a stricter local policy. canonical optionally maps paths to absolute preferred targets. snippet_targets lists paths requiring preview access. Validate canonical target eligibility separately.
-- answers checks required phrases between the named heading and the next heading. facts checks approved phrases against source text and browser body text. Both match exact wording, ignoring line breaks and inline tags. Text hidden from readers does not count, except inside details elements. Off-screen or transparent text is not detected. A nearby English negation such as "never for" adds an advisory. forbidden lists claims that must not appear, such as `{"/": ["free forever"]}`. None of this can judge meaning, validate truth or predict citations. Review D22 and D25 manually as well.
+- answers checks required phrases between the named heading and the next heading. facts checks approved phrases against source text and browser body text. Both match exact wording, ignoring line breaks and inline tags. Text hidden from readers does not count, except inside details elements. Off-screen or transparent text is not detected. A nearby negation in English or Arabic, such as "never for", adds an advisory. forbidden lists claims that must not appear, such as `{"/": ["free forever"]}`. None of this can judge meaning, validate truth or predict citations. Review D22 and D25 manually as well.
 
 Example fields to merge into the sample after adapting them to the test product
 

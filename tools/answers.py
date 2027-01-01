@@ -3,48 +3,112 @@
 import json
 import re
 
+if __package__:
+    from . import arabic
+    from .arabic import fold
+else:
+    import arabic
+    from arabic import fold
+
 QUESTION = re.compile(
     r"^(how|what|why|when|where|who|which|can|does|do|is|are|should|will)\b", re.I
 )
+ARABIC_QUESTION = re.compile(f"^(?:{arabic.QUESTION})")
 DEPENDS = re.compile(
     r"^(yes[,.]?\s+|no[,.]?\s+)?\(?(as (we )?(mentioned|noted|discussed|stated|explained)"
-    r"|(as|see|same as|refer to|read) (the )?(above|below|previous|earlier))\b",
+    r"|(as|see|same as|refer to|read) (the )?(above|below|previous|earlier))\b"
+    f"|^{arabic.DEPENDS}",
     re.I,
 )
+SYMBOL = "[$\u00a3\u00a5\u20a0-\u20cf\ufdfc]"
+CURRENCY = "(?:USD|EUR|GBP|JOD|JD|SAR|AED|QAR|KWD|BHD|OMR|EGP)"
 CLAIMS = (
     (
         "price",
-        re.compile(r"[$€£]\s?\d|\b(USD|EUR|GBP|JOD)\s?\d|\d\s?(USD|EUR|GBP|JOD)\b"),
+        re.compile(
+            rf"{SYMBOL}\s?\d|(?<![A-Za-z_^\\.,\d])\d[\d,.]*\s?{SYMBOL}(?!\w)"
+            rf"|\b{CURRENCY}\s?\d|\d\s?{CURRENCY}\b"
+            r"|\d\s?((thousand|million|billion)\s)?([A-Z]\w+\s)?"
+            r"(?i:dollars?|euros?|dinars?|riyals?|dirhams?)\b"
+            f"|{arabic.PRICE}"
+        ),
     ),
     (
         "number",
         re.compile(
-            r"\d\s?%|\b\d+(\.\d+)?x\b|\b\d[\d,.]*\+?\s?(k|million|billion)?\s(customers|users|companies|teams|clients|countries|reviews)\b",
+            r"\d\s?(%|percent\b)|\b\d+(\.\d+)?x\b"
+            # The limit on digits keeps long lists of numbers from slowing the search.
+            r"|\b\d[\d,.]{0,20}\+?\s?(k|million|billion)?\s"
+            r"(customers|users|companies|teams|clients|countries|reviews)\b"
+            f"|{arabic.NUMBER}",
             re.I,
         ),
     ),
     (
         "ranking",
         re.compile(
-            r"#1\b|\b(number one|best|leading|fastest|cheapest|largest|top-rated|most trusted|world-class|award-winning)\b",
+            r"#1\b|\b(number one|best|leading|fastest|cheapest|largest|top-rated"
+            r"|most trusted|world-class|award-winning)\b"
+            f"|{arabic.RANKING}",
             re.I,
         ),
     ),
     (
         "promise",
         re.compile(
-            r"\b(guarantee[ds]?|always|never|unlimited|free forever|risk-free|certified|compliant)\b",
+            r"\b(guarantee[ds]?|always|never|unlimited|free forever|risk-free|certified"
+            r"|compliant)\b"
+            f"|{arabic.PROMISE}",
             re.I,
         ),
     ),
 )
-NUMBER = r"\d(?:[\d,.]*\d)?"
+# Common phrases that use the same words without claiming anything. A phrase that could
+# also be a claim does not belong here. Missing a claim is worse than listing too much.
+WAY = "(best|fastest|cheapest) way"
+IDIOMS = re.compile(
+    # "What is the best way to export" and "The best way to export is a file" are fine.
+    # "Our app is the best way to export" is a claim, and so is the slogan on its own.
+    rf"\b{WAY}s\b|\bwhat(['\u2019]s| is) the {WAY}\b"
+    rf"|(?<!is the )(?<!['\u2019]s the )(?<!^the )\b{WAY}\b"
+    rf"|^the {WAY}\b(?=.* (is|was|depends)\b)"
+    r"|\b(best|largest) (practices|regards|wishes|guess|bet"
+    r"|(parts?|times?|things?|moments?|days?|practice)"
+    r"(?= (to|of|for|is|are|was|about|in|on|at|and|or|when|we|you|i|that)\b|[.,:;!?)]|$)"
+    r")(?![\w-])"
+    r"|(?<!the )\bbest (of luck|to|if|when)(?![\w-])"
+    r"|\b(works?|fits?|suits?)( the| you| them| us| me)? best(?![\w-])"
+    r"|\b(my|our|your|his|her|its|their) (very )?best(?= to\b|[.,;!?]|$)"
+    r"|\bleading (to|up|zeros?|spaces?|causes?)\b"
+    r"|\b(step|question|example|table|figure|page|rule|order|invoice|issue|ticket|task"
+    r"|lesson|chapter|section|part|item|option|version|day|week) (#1|number one)\b"
+    # Everyday trouble, such as repairs that never get done, is not a promise.
+    r"|\bnever (gets?|got|getting) (done|fixed|finished|made|started|built|launched"
+    r"|answered|written|solved|updated|there|around)\b"
+    r"|\b(was|were) never (done|fixed|finished|started|built|launched|solved)\b"
+    r"|\bnever (match(es)?|agrees?|adds? up)(?=[.,;!?]|$)"
+    r"|\bnever (ending|enough|easy|ready|sure|seems?|mind)\b|\bnever-ending\b"
+    r"|\byou never know\b|\bas always\b"
+    r"|\balways (gets? |getting )?(late|lost|delayed|postponed|stuck|forgotten|broken"
+    r"|missing|breaks?|forgets?)\b"
+    # A disclaimer is the opposite of a promise, unless it says "not only".
+    r"|(\bnot|n['\u2019]t|\bcannot) always\b|\bno guarantees?\b"
+    r"|(\bnot|n['\u2019]t|\bcannot|\bnever) "
+    r"((?!(just|only|simply|merely|worry|we|i|our) )\w+ ){0,2}guarantee[ds]?\b"
+    f"|{arabic.IDIOMS}",
+    re.I,
+)
+NUMBER = "\\d(?:[\\d,.\u066b\u066c]*\\d)?"
 
 
 def is_question(text):
-    text = text.strip()
-    return text.endswith(("?", "\u061f")) or (
-        bool(QUESTION.match(text)) and 3 <= len(text.split()) <= 20
+    text = fold(text).strip()
+    size = len(text.split())
+    # Arabic joins small words to their neighbor, so "How we work" is two words.
+    return (
+        text.endswith(("?", "\u061f"))
+        or (bool(QUESTION.match(text)) and 3 <= size <= 20)
+        or (bool(ARABIC_QUESTION.match(text)) and 2 <= size <= 20)
     )
 
 
@@ -82,7 +146,9 @@ def check_answers(test, note, doc, text_of):
         f"No text under: {empty[0]}" if empty else f"{len(questions)} answered",
         "Text under every question",
     )
-    weak = [q for q, a in questions if a and (DEPENDS.match(a) or len(a) < 15)]
+    weak = [
+        q for q, a in questions if a and (DEPENDS.match(fold(a)) or len(fold(a)) < 15)
+    ]
     test(
         "D22",
         "answers stand alone",
@@ -119,7 +185,7 @@ def plain(value):
 
 def amounts(text):
     out = set()
-    for n in re.findall(NUMBER, text):
+    for n in re.findall(NUMBER, fold(text)):
         try:
             out.add(float(n.replace(",", "")))
         except ValueError:
@@ -170,14 +236,17 @@ def check_markup_matches(test, doc, page_text):
 
 
 def sentences(text):
-    return [s.strip() for s in re.split(r"(?<=[.!?\u061f])\s+", text) if s.strip()]
+    # Keep the Arabic short forms for dinar, riyal and doctor with the next word.
+    parts = re.split(r"(?<=[.!?\u061f])(?<!\b[\u062f\u0631]\.)\s+", text)
+    return [s.strip() for s in parts if s.strip()]
 
 
 def find_claims(blocks, approved=(), limit=20):
     """Sentences a reviewer should confirm, and whether approved wording covers them."""
     out = []
     for sentence in dict.fromkeys(s for b in blocks for s in sentences(b)):
-        kinds = [name for name, pattern in CLAIMS if pattern.search(sentence)]
+        text = IDIOMS.sub(" ", fold(sentence))
+        kinds = [name for name, pattern in CLAIMS if pattern.search(text)]
         if kinds:
             out.append(
                 {
@@ -196,4 +265,4 @@ def other_numbers(fact, text):
     parts = re.split(f"({NUMBER})", fact)
     pattern = "".join(NUMBER if i % 2 else re.escape(x) for i, x in enumerate(parts))
     found = re.findall(rf"(?<![\d.,]){pattern}(?![\d])", text, re.I)
-    return [x for x in dict.fromkeys(found) if x.lower() != fact.lower()]
+    return [x for x in dict.fromkeys(found) if fold(x).lower() != fold(fact).lower()]

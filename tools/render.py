@@ -110,7 +110,7 @@ padding:16px 18px;margin:0 0 12px}
 .sev{font-weight:600}.error{color:var(--red)}.warning{color:var(--amber)}
 .pass{color:var(--green)}.unchecked{color:var(--soft)}
 dl{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;margin:0}
-dt{color:var(--soft)}dd{margin:0}
+dt{color:var(--soft)}dd{margin:0;text-align:left}
 .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;
 border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}
@@ -121,11 +121,15 @@ li{margin-bottom:6px}
 
 
 def table(head, rows):
+    # dir="auto" keeps the full stop of an Arabic sentence at its end.
     return (
         '<div class="wrap"><table><thead><tr>'
         + "".join(f"<th>{h}</th>" for h in head)
         + "</tr></thead><tbody>"
-        + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+        + "".join(
+            "<tr>" + "".join(f'<td dir="auto">{c}</td>' for c in r) + "</tr>"
+            for r in rows
+        )
         + "</tbody></table></div>"
     )
 
@@ -145,7 +149,7 @@ def finding_card(f):
         f'<article class="card"><div class="top"><h3>{escape(title)}</h3>'
         f'<span class="sev {f["level"]}">{f["severity"]}</span>'
         f'<span class="soft">{f["discipline"]}</span></div><dl>'
-        + "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in rows)
+        + "".join(f'<dt>{k}</dt><dd dir="auto">{escape(str(v))}</dd>' for k, v in rows)
         + "</dl></article>"
     )
 
